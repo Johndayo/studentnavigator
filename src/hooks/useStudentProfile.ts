@@ -1,6 +1,3 @@
-import { create } from 'zustand';
-
-// Simple state management without external deps - using module-level state
 import { useState, useCallback } from 'react';
 
 export interface StudentProfile {
