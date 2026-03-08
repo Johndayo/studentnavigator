@@ -1,0 +1,159 @@
+import { useParams, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import { freshersProcesses } from "@/data/universityData";
+import { useProcessTracker } from "@/hooks/useProcessTracker";
+import {
+  ArrowLeft,
+  CheckCircle,
+  Circle,
+  MapPin,
+  FileText,
+  Lightbulb,
+  Clock,
+} from "lucide-react";
+
+const ProcessDetail = () => {
+  const { processId } = useParams<{ processId: string }>();
+  const navigate = useNavigate();
+  const { isStepCompleted, toggleStep, getProgress } = useProcessTracker();
+
+  const process = freshersProcesses.find((p) => p.id === processId);
+
+  if (!process) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <p className="text-muted-foreground">Process not found</p>
+      </div>
+    );
+  }
+
+  const progress = getProgress(process.id, process.steps.length);
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="gradient-card px-6 pt-8 pb-10 text-primary-foreground">
+        <div className="max-w-lg mx-auto">
+          <button
+            onClick={() => navigate("/dashboard")}
+            className="flex items-center gap-1.5 text-sm opacity-80 hover:opacity-100 transition-opacity mb-4"
+          >
+            <ArrowLeft className="w-4 h-4" /> Back
+          </button>
+          <h1 className="text-xl font-display font-bold mb-2">{process.title}</h1>
+          {process.deadline && (
+            <div className="flex items-center gap-1.5 text-sm opacity-75">
+              <Clock className="w-3.5 h-3.5" />
+              {process.deadline}
+            </div>
+          )}
+          {/* Progress */}
+          <div className="mt-4 flex items-center gap-3">
+            <div className="flex-1 h-2 bg-primary-foreground/20 rounded-full overflow-hidden">
+              <motion.div
+                className="h-full bg-primary-foreground rounded-full"
+                initial={{ width: 0 }}
+                animate={{ width: `${progress}%` }}
+                transition={{ duration: 0.5 }}
+              />
+            </div>
+            <span className="text-sm font-medium">{progress}%</span>
+          </div>
+        </div>
+      </header>
+
+      {/* Steps */}
+      <div className="max-w-lg mx-auto px-6 py-6 -mt-4">
+        <div className="space-y-4">
+          {process.steps.map((step, index) => {
+            const completed = isStepCompleted(process.id, step.id);
+            return (
+              <motion.div
+                key={step.id}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.08 }}
+                className={`bg-card rounded-xl border p-4 transition-all ${
+                  completed ? "border-primary/20 bg-primary/[0.02]" : "border-border"
+                } shadow-card`}
+              >
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => toggleStep(process.id, step.id)}
+                    className="mt-0.5 flex-shrink-0"
+                  >
+                    {completed ? (
+                      <CheckCircle className="w-6 h-6 text-primary" />
+                    ) : (
+                      <Circle className="w-6 h-6 text-muted-foreground/40" />
+                    )}
+                  </button>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-[10px] font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded">
+                        STEP {step.id}
+                      </span>
+                    </div>
+                    <h3
+                      className={`font-medium text-sm mb-1 ${
+                        completed ? "text-muted-foreground line-through" : "text-foreground"
+                      }`}
+                    >
+                      {step.title}
+                    </h3>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      {step.description}
+                    </p>
+
+                    {/* Location */}
+                    {step.location && (
+                      <div className="mt-2.5 flex items-center gap-1.5 text-xs text-info bg-info/10 px-2.5 py-1.5 rounded-lg">
+                        <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
+                        {step.location}
+                      </div>
+                    )}
+
+                    {/* Documents */}
+                    {step.documents && step.documents.length > 0 && (
+                      <div className="mt-2.5 space-y-1">
+                        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                          Documents Needed
+                        </p>
+                        {step.documents.map((doc) => (
+                          <div
+                            key={doc}
+                            className="flex items-center gap-1.5 text-xs text-foreground"
+                          >
+                            <FileText className="w-3 h-3 text-muted-foreground" />
+                            {doc}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Tips */}
+                    {step.tips && step.tips.length > 0 && (
+                      <div className="mt-2.5 bg-warning/5 border border-warning/10 rounded-lg p-2.5">
+                        {step.tips.map((tip) => (
+                          <div
+                            key={tip}
+                            className="flex items-start gap-1.5 text-xs text-muted-foreground"
+                          >
+                            <Lightbulb className="w-3 h-3 text-warning flex-shrink-0 mt-0.5" />
+                            {tip}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ProcessDetail;
