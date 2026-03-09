@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 import { useStudentProfile } from "@/hooks/useStudentProfile";
 import { useProcessTracker } from "@/hooks/useProcessTracker";
 import { useDocumentChecklist } from "@/hooks/useDocumentChecklist";
+import CrowdUpdates from "@/components/CrowdUpdates";
 import {
   universities,
   freshersProcesses,
@@ -25,6 +27,7 @@ import {
   MapPin,
   Bell,
   CheckSquare,
+  MessageSquare,
 } from "lucide-react";
 import heroLogo from "@/assets/hero-logo.png";
 
@@ -37,15 +40,15 @@ const iconMap: Record<string, React.ReactNode> = {
   ClipboardList: <ClipboardList className="w-5 h-5" />,
 };
 
-type Tab = "tasks" | "deadlines" | "documents";
+type Tab = "tasks" | "deadlines" | "documents" | "updates";
 
 const Dashboard = () => {
+  const { signOut } = useAuth();
   const { profile, clearProfile } = useStudentProfile();
   const { getProgress } = useProcessTracker();
   const { checked, toggle } = useDocumentChecklist();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<Tab>("tasks");
-  const [expandedProcess, setExpandedProcess] = useState<string | null>(null);
 
   if (!profile) {
     navigate("/");
@@ -60,8 +63,9 @@ const Dashboard = () => {
 
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: "tasks", label: "Tasks", icon: <ClipboardList className="w-4 h-4" /> },
-    { id: "deadlines", label: "Deadlines", icon: <Bell className="w-4 h-4" /> },
-    { id: "documents", label: "Documents", icon: <CheckSquare className="w-4 h-4" /> },
+    { id: "deadlines", label: "Alerts", icon: <Bell className="w-4 h-4" /> },
+    { id: "documents", label: "Docs", icon: <CheckSquare className="w-4 h-4" /> },
+    { id: "updates", label: "Updates", icon: <MessageSquare className="w-4 h-4" /> },
   ];
 
   return (
@@ -75,8 +79,8 @@ const Dashboard = () => {
               <span className="font-display font-bold text-sm opacity-90">Student Navigator</span>
             </div>
             <button
-              onClick={() => {
-                clearProfile();
+              onClick={async () => {
+                await signOut();
                 navigate("/");
               }}
               className="p-2 rounded-lg bg-primary-foreground/10 hover:bg-primary-foreground/20 transition-colors"
@@ -89,9 +93,7 @@ const Dashboard = () => {
             <h1 className="text-2xl font-display font-bold mb-1">{uni?.shortName || "University"}</h1>
             <div className="flex items-center gap-2 text-sm opacity-80">
               <MapPin className="w-3.5 h-3.5" />
-              <span>
-                {dept?.name} • {faculty?.name}
-              </span>
+              <span>{dept?.name} • {faculty?.name}</span>
             </div>
             <p className="text-xs opacity-60 mt-1">{profile.level}</p>
           </motion.div>
@@ -105,7 +107,7 @@ const Dashboard = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+              className={`flex-1 flex items-center justify-center gap-1 py-2.5 rounded-lg text-xs font-medium transition-all duration-200 ${
                 activeTab === tab.id
                   ? "bg-primary text-primary-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
@@ -121,27 +123,15 @@ const Dashboard = () => {
       {/* Content */}
       <div className="max-w-lg mx-auto px-6 py-6">
         {activeTab === "tasks" && (
-          <motion.div
-            key="tasks"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-3"
-          >
-            <h2 className="font-display font-bold text-lg text-foreground mb-4">
-              Your Clearance Tasks
-            </h2>
+          <motion.div key="tasks" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
+            <h2 className="font-display font-bold text-lg text-foreground mb-4">Your Clearance Tasks</h2>
             {freshersProcesses.map((process) => {
               const progress = getProgress(process.id, process.steps.length);
-              const isExpanded = expandedProcess === process.id;
               return (
                 <ProcessCard
                   key={process.id}
                   process={process}
                   progress={progress}
-                  isExpanded={isExpanded}
-                  onToggle={() =>
-                    setExpandedProcess(isExpanded ? null : process.id)
-                  }
                   onNavigate={() => navigate(`/process/${process.id}`)}
                 />
               );
@@ -150,40 +140,18 @@ const Dashboard = () => {
         )}
 
         {activeTab === "deadlines" && (
-          <motion.div
-            key="deadlines"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-3"
-          >
-            <h2 className="font-display font-bold text-lg text-foreground mb-4">
-              Upcoming Deadlines
-            </h2>
+          <motion.div key="deadlines" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
+            <h2 className="font-display font-bold text-lg text-foreground mb-4">Upcoming Deadlines</h2>
             {deadlineAlerts
               .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
               .map((alert) => {
-                const daysLeft = Math.ceil(
-                  (new Date(alert.date).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
-                );
+                const daysLeft = Math.ceil((new Date(alert.date).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
                 return (
-                  <div
-                    key={alert.id}
-                    className={`bg-card rounded-xl p-4 border transition-all shadow-card ${
-                      alert.urgent ? "border-warning/30" : "border-border"
-                    }`}
-                  >
+                  <div key={alert.id} className={`bg-card rounded-xl p-4 border transition-all shadow-card ${alert.urgent ? "border-warning/30" : "border-border"}`}>
                     <div className="flex items-start justify-between">
                       <div className="flex items-start gap-3">
-                        <div
-                          className={`p-2 rounded-lg ${
-                            alert.urgent ? "bg-warning/10 text-warning" : "bg-primary/10 text-primary"
-                          }`}
-                        >
-                          {alert.urgent ? (
-                            <AlertTriangle className="w-4 h-4" />
-                          ) : (
-                            <Clock className="w-4 h-4" />
-                          )}
+                        <div className={`p-2 rounded-lg ${alert.urgent ? "bg-warning/10 text-warning" : "bg-primary/10 text-primary"}`}>
+                          {alert.urgent ? <AlertTriangle className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
                         </div>
                         <div>
                           <h3 className="font-medium text-foreground text-sm">{alert.title}</h3>
@@ -192,16 +160,9 @@ const Dashboard = () => {
                       </div>
                       <div className="text-right">
                         <p className="text-xs font-medium text-foreground">
-                          {new Date(alert.date).toLocaleDateString("en-NG", {
-                            month: "short",
-                            day: "numeric",
-                          })}
+                          {new Date(alert.date).toLocaleDateString("en-NG", { month: "short", day: "numeric" })}
                         </p>
-                        <p
-                          className={`text-xs mt-0.5 ${
-                            daysLeft <= 7 ? "text-destructive font-medium" : "text-muted-foreground"
-                          }`}
-                        >
+                        <p className={`text-xs mt-0.5 ${daysLeft <= 7 ? "text-destructive font-medium" : "text-muted-foreground"}`}>
                           {daysLeft > 0 ? `${daysLeft} days left` : "Past due"}
                         </p>
                       </div>
@@ -213,67 +174,33 @@ const Dashboard = () => {
         )}
 
         {activeTab === "documents" && (
-          <motion.div
-            key="documents"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
+          <motion.div key="documents" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-display font-bold text-lg text-foreground">
-                Document Checklist
-              </h2>
-              <span className="text-sm text-muted-foreground">
-                {checkedCount}/{documentChecklist.length}
-              </span>
+              <h2 className="font-display font-bold text-lg text-foreground">Document Checklist</h2>
+              <span className="text-sm text-muted-foreground">{checkedCount}/{documentChecklist.length}</span>
             </div>
-            {/* Progress bar */}
             <div className="h-2 bg-muted rounded-full mb-5 overflow-hidden">
-              <motion.div
-                className="h-full bg-primary rounded-full"
-                initial={{ width: 0 }}
-                animate={{
-                  width: `${(checkedCount / documentChecklist.length) * 100}%`,
-                }}
-                transition={{ duration: 0.4 }}
-              />
+              <motion.div className="h-full bg-primary rounded-full" initial={{ width: 0 }} animate={{ width: `${(checkedCount / documentChecklist.length) * 100}%` }} transition={{ duration: 0.4 }} />
             </div>
             <div className="space-y-2">
               {documentChecklist.map((doc) => (
-                <button
-                  key={doc.id}
-                  onClick={() => toggle(doc.id)}
-                  className={`w-full flex items-center gap-3 p-3.5 rounded-xl border transition-all text-left ${
-                    checked[doc.id]
-                      ? "border-primary/20 bg-primary/5"
-                      : "border-border bg-card hover:border-primary/20"
-                  }`}
-                >
-                  <div
-                    className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all ${
-                      checked[doc.id]
-                        ? "border-primary bg-primary"
-                        : "border-muted-foreground/30"
-                    }`}
-                  >
+                <button key={doc.id} onClick={() => toggle(doc.id)} className={`w-full flex items-center gap-3 p-3.5 rounded-xl border transition-all text-left ${checked[doc.id] ? "border-primary/20 bg-primary/5" : "border-border bg-card hover:border-primary/20"}`}>
+                  <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all ${checked[doc.id] ? "border-primary bg-primary" : "border-muted-foreground/30"}`}>
                     {checked[doc.id] && <CheckCircle className="w-3.5 h-3.5 text-primary-foreground" />}
                   </div>
                   <div className="flex-1">
-                    <span
-                      className={`text-sm font-medium ${
-                        checked[doc.id] ? "text-muted-foreground line-through" : "text-foreground"
-                      }`}
-                    >
-                      {doc.name}
-                    </span>
+                    <span className={`text-sm font-medium ${checked[doc.id] ? "text-muted-foreground line-through" : "text-foreground"}`}>{doc.name}</span>
                   </div>
-                  {doc.required && (
-                    <span className="text-[10px] font-medium text-destructive bg-destructive/10 px-1.5 py-0.5 rounded">
-                      Required
-                    </span>
-                  )}
+                  {doc.required && <span className="text-[10px] font-medium text-destructive bg-destructive/10 px-1.5 py-0.5 rounded">Required</span>}
                 </button>
               ))}
             </div>
+          </motion.div>
+        )}
+
+        {activeTab === "updates" && (
+          <motion.div key="updates" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+            <CrowdUpdates university={profile.university} faculty={profile.faculty} department={profile.department} />
           </motion.div>
         )}
       </div>
@@ -284,16 +211,11 @@ const Dashboard = () => {
 interface ProcessCardProps {
   process: (typeof freshersProcesses)[0];
   progress: number;
-  isExpanded: boolean;
-  onToggle: () => void;
   onNavigate: () => void;
 }
 
 const ProcessCard = ({ process, progress, onNavigate }: ProcessCardProps) => (
-  <button
-    onClick={onNavigate}
-    className="w-full bg-card rounded-xl p-4 border border-border shadow-card hover:shadow-card-hover hover:border-primary/20 transition-all text-left"
-  >
+  <button onClick={onNavigate} className="w-full bg-card rounded-xl p-4 border border-border shadow-card hover:shadow-card-hover hover:border-primary/20 transition-all text-left">
     <div className="flex items-center gap-3">
       <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
         {iconMap[process.icon] || <FileText className="w-5 h-5" />}
@@ -302,10 +224,7 @@ const ProcessCard = ({ process, progress, onNavigate }: ProcessCardProps) => (
         <h3 className="font-medium text-sm text-foreground truncate">{process.title}</h3>
         <div className="flex items-center gap-2 mt-1.5">
           <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
-            <div
-              className="h-full bg-primary rounded-full transition-all duration-500"
-              style={{ width: `${progress}%` }}
-            />
+            <div className="h-full bg-primary rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
           </div>
           <span className="text-xs text-muted-foreground">{progress}%</span>
         </div>
