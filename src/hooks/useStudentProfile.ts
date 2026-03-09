@@ -1,4 +1,6 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
 
 export interface StudentProfile {
   university: string;
@@ -7,27 +9,63 @@ export interface StudentProfile {
   level: string;
 }
 
-const STORAGE_KEY = 'student-navigator-profile';
-
 export function useStudentProfile() {
-  const [profile, setProfileState] = useState<StudentProfile | null>(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      return stored ? JSON.parse(stored) : null;
-    } catch {
-      return null;
+  const { user } = useAuth();
+  const [profile, setProfileState] = useState<StudentProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!user) {
+      setProfileState(null);
+      setLoading(false);
+      return;
     }
-  });
 
-  const setProfile = useCallback((p: StudentProfile) => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+    const fetchProfile = async () => {
+      const { data } = await supabase
+        .from('profiles')
+        .select('university, faculty, department, level')
+        .eq('user_id', user.id)
+        .single();
+
+      if (data?.university && data?.faculty && data?.department && data?.level) {
+        setProfileState({
+          university: data.university,
+          faculty: data.faculty,
+          department: data.department,
+          level: data.level,
+        });
+      } else {
+        setProfileState(null);
+      }
+      setLoading(false);
+    };
+
+    fetchProfile();
+  }, [user]);
+
+  const setProfile = useCallback(async (p: StudentProfile) => {
+    if (!user) return;
+    await supabase
+      .from('profiles')
+      .update({
+        university: p.university,
+        faculty: p.faculty,
+        department: p.department,
+        level: p.level,
+      })
+      .eq('user_id', user.id);
     setProfileState(p);
-  }, []);
+  }, [user]);
 
-  const clearProfile = useCallback(() => {
-    localStorage.removeItem(STORAGE_KEY);
+  const clearProfile = useCallback(async () => {
+    if (!user) return;
+    await supabase
+      .from('profiles')
+      .update({ university: null, faculty: null, department: null, level: null })
+      .eq('user_id', user.id);
     setProfileState(null);
-  }, []);
+  }, [user]);
 
-  return { profile, setProfile, clearProfile };
+  return { profile, setProfile, clearProfile, loading };
 }

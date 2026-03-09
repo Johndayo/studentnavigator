@@ -1,27 +1,51 @@
-import { useState, useCallback } from 'react';
-
-const STORAGE_KEY = 'student-navigator-steps';
+import { useState, useCallback, useEffect } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
 
 export function useProcessTracker() {
-  const [completedSteps, setCompletedState] = useState<Record<string, number[]>>(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      return stored ? JSON.parse(stored) : {};
-    } catch {
-      return {};
-    }
-  });
+  const { user } = useAuth();
+  const [completedSteps, setCompletedState] = useState<Record<string, number[]>>({});
 
-  const toggleStep = useCallback((processId: string, stepId: number) => {
-    setCompletedState(prev => {
-      const steps = prev[processId] || [];
-      const next = steps.includes(stepId)
-        ? { ...prev, [processId]: steps.filter(s => s !== stepId) }
-        : { ...prev, [processId]: [...steps, stepId] };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      return next;
-    });
-  }, []);
+  useEffect(() => {
+    if (!user) { setCompletedState({}); return; }
+    supabase
+      .from('student_progress')
+      .select('process_id, step_id')
+      .eq('user_id', user.id)
+      .then(({ data }) => {
+        const map: Record<string, number[]> = {};
+        data?.forEach(d => {
+          if (!map[d.process_id]) map[d.process_id] = [];
+          map[d.process_id].push(d.step_id);
+        });
+        setCompletedState(map);
+      });
+  }, [user]);
+
+  const toggleStep = useCallback(async (processId: string, stepId: number) => {
+    if (!user) return;
+    const steps = completedSteps[processId] || [];
+    const isCompleted = steps.includes(stepId);
+
+    if (isCompleted) {
+      setCompletedState(prev => ({
+        ...prev,
+        [processId]: (prev[processId] || []).filter(s => s !== stepId),
+      }));
+      await supabase.from('student_progress')
+        .delete()
+        .eq('user_id', user.id)
+        .eq('process_id', processId)
+        .eq('step_id', stepId);
+    } else {
+      setCompletedState(prev => ({
+        ...prev,
+        [processId]: [...(prev[processId] || []), stepId],
+      }));
+      await supabase.from('student_progress')
+        .insert({ user_id: user.id, process_id: processId, step_id: stepId });
+    }
+  }, [user, completedSteps]);
 
   const isStepCompleted = useCallback((processId: string, stepId: number) => {
     return (completedSteps[processId] || []).includes(stepId);
