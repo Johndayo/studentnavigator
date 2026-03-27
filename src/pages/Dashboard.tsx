@@ -86,15 +86,23 @@ const Dashboard = () => {
               <img src={heroLogo} alt="" className="w-8 h-8" />
               <span className="font-display font-bold text-sm opacity-90">Student Navigator</span>
             </div>
-            <button
-              onClick={async () => {
-                await signOut();
-                navigate("/");
-              }}
-              className="p-2 rounded-lg bg-primary-foreground/10 hover:bg-primary-foreground/20 transition-colors"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => navigate("/profile")}
+                className="p-2 rounded-lg bg-primary-foreground/10 hover:bg-primary-foreground/20 transition-colors"
+              >
+                <User className="w-4 h-4" />
+              </button>
+              <button
+                onClick={async () => {
+                  await signOut();
+                  navigate("/");
+                }}
+                className="p-2 rounded-lg bg-primary-foreground/10 hover:bg-primary-foreground/20 transition-colors"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
           </div>
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
             <p className="text-sm opacity-75 mb-1">Welcome to</p>
