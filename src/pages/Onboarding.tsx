@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { universities, levels } from "@/data/universityData";
 import { useStudentProfile } from "@/hooks/useStudentProfile";
 import { useNavigate } from "react-router-dom";
-import { ChevronRight, MapPin, GraduationCap, BookOpen, Layers } from "lucide-react";
+import { ChevronRight, MapPin, GraduationCap, BookOpen, Layers, Search } from "lucide-react";
 import heroLogo from "@/assets/hero-logo.png";
 
 type OnboardingStep = "welcome" | "university" | "faculty" | "department" | "level";
