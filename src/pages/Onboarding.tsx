@@ -186,6 +186,7 @@ interface SelectionStepProps {
   onBack: () => void;
   canProceed: boolean;
   nextLabel?: string;
+  searchable?: boolean;
 }
 
 const SelectionStep = ({
@@ -199,48 +200,76 @@ const SelectionStep = ({
   onBack,
   canProceed,
   nextLabel = "Continue",
-}: SelectionStepProps) => (
-  <motion.div
-    initial={{ opacity: 0, x: 40 }}
-    animate={{ opacity: 1, x: 0 }}
-    exit={{ opacity: 0, x: -40 }}
-    transition={{ duration: 0.3 }}
-    className="w-full max-w-md mx-auto"
-  >
-    <button onClick={onBack} className="text-muted-foreground text-sm mb-6 hover:text-foreground transition-colors">
-      ← Back
-    </button>
-    <div className="flex items-center gap-3 mb-2">
-      <div className="p-2 rounded-lg bg-primary/10 text-primary">{icon}</div>
-      <div>
-        <h2 className="text-2xl font-display font-bold text-foreground">{title}</h2>
-        <p className="text-sm text-muted-foreground">{subtitle}</p>
-      </div>
-    </div>
-    <div className="mt-6 space-y-2 max-h-[50vh] overflow-y-auto pr-1">
-      {options.map((opt) => (
-        <button
-          key={opt.id}
-          onClick={() => onSelect(opt.id)}
-          className={`w-full text-left px-4 py-3.5 rounded-xl border transition-all duration-200 ${
-            selected === opt.id
-              ? "border-primary bg-primary/5 shadow-card"
-              : "border-border bg-card hover:border-primary/30 hover:bg-muted/50"
-          }`}
-        >
-          <span className="font-medium text-foreground">{opt.label}</span>
-          {opt.sub && <span className="ml-2 text-sm text-muted-foreground">{opt.sub}</span>}
-        </button>
-      ))}
-    </div>
-    <button
-      onClick={onNext}
-      disabled={!canProceed}
-      className="mt-6 w-full gradient-hero text-primary-foreground py-3.5 rounded-xl font-display font-semibold text-base disabled:opacity-40 disabled:cursor-not-allowed transition-all hover:shadow-card-hover flex items-center justify-center gap-2"
+  searchable = false,
+}: SelectionStepProps) => {
+  const [search, setSearch] = useState("");
+
+  const filtered = useMemo(() => {
+    if (!search.trim()) return options;
+    const q = search.toLowerCase();
+    return options.filter(
+      (o) => o.label.toLowerCase().includes(q) || o.sub?.toLowerCase().includes(q)
+    );
+  }, [options, search]);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: 40 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: -40 }}
+      transition={{ duration: 0.3 }}
+      className="w-full max-w-md mx-auto"
     >
-      {nextLabel} <ChevronRight className="w-4 h-4" />
-    </button>
-  </motion.div>
-);
+      <button onClick={onBack} className="text-muted-foreground text-sm mb-6 hover:text-foreground transition-colors">
+        ← Back
+      </button>
+      <div className="flex items-center gap-3 mb-2">
+        <div className="p-2 rounded-lg bg-primary/10 text-primary">{icon}</div>
+        <div>
+          <h2 className="text-2xl font-display font-bold text-foreground">{title}</h2>
+          <p className="text-sm text-muted-foreground">{subtitle}</p>
+        </div>
+      </div>
+      {searchable && (
+        <div className="mt-4 relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <input
+            type="text"
+            placeholder="Search institutions..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-input bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground"
+          />
+        </div>
+      )}
+      <div className="mt-4 space-y-2 max-h-[45vh] overflow-y-auto pr-1">
+        {filtered.length === 0 && (
+          <p className="text-sm text-muted-foreground text-center py-6">No results found</p>
+        )}
+        {filtered.map((opt) => (
+          <button
+            key={opt.id}
+            onClick={() => onSelect(opt.id)}
+            className={`w-full text-left px-4 py-3.5 rounded-xl border transition-all duration-200 ${
+              selected === opt.id
+                ? "border-primary bg-primary/5 shadow-card"
+                : "border-border bg-card hover:border-primary/30 hover:bg-muted/50"
+            }`}
+          >
+            <span className="font-medium text-foreground">{opt.label}</span>
+            {opt.sub && <span className="ml-2 text-sm text-muted-foreground">{opt.sub}</span>}
+          </button>
+        ))}
+      </div>
+      <button
+        onClick={onNext}
+        disabled={!canProceed}
+        className="mt-6 w-full gradient-hero text-primary-foreground py-3.5 rounded-xl font-display font-semibold text-base disabled:opacity-40 disabled:cursor-not-allowed transition-all hover:shadow-card-hover flex items-center justify-center gap-2"
+      >
+        {nextLabel} <ChevronRight className="w-4 h-4" />
+      </button>
+    </motion.div>
+  );
+};
 
 export default Onboarding;
