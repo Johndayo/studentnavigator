@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Navigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { freshersProcesses } from "@/data/universityData";
 import { useProcessTracker } from "@/hooks/useProcessTracker";
