@@ -1,9 +1,10 @@
-// University data for Student Navigator MVP - University of Calabar
+// University data for Student Navigator — Nigerian Institutions
 
 export interface University {
   id: string;
   name: string;
   shortName: string;
+  type: "federal" | "state" | "private" | "college";
   faculties: Faculty[];
 }
 
@@ -46,99 +47,620 @@ export interface DeadlineAlert {
   urgent: boolean;
 }
 
+// ─── Common faculty/department templates ────────────────────────────
+
+const scienceDepts: Department[] = [
+  { id: "csc", name: "Computer Science" },
+  { id: "math", name: "Mathematics" },
+  { id: "phy", name: "Physics" },
+  { id: "chem", name: "Chemistry" },
+  { id: "micro", name: "Microbiology" },
+  { id: "bio", name: "Biochemistry" },
+  { id: "bot", name: "Botany" },
+  { id: "zoo", name: "Zoology" },
+  { id: "geo", name: "Geology" },
+  { id: "stats", name: "Statistics" },
+  { id: "indchem", name: "Industrial Chemistry" },
+];
+
+const engineeringDepts: Department[] = [
+  { id: "cve", name: "Civil Engineering" },
+  { id: "eee", name: "Electrical/Electronics Engineering" },
+  { id: "mce", name: "Mechanical Engineering" },
+  { id: "che", name: "Chemical Engineering" },
+  { id: "cpe", name: "Computer Engineering" },
+  { id: "age", name: "Agricultural Engineering" },
+  { id: "pte", name: "Petroleum Engineering" },
+  { id: "ine", name: "Industrial Engineering" },
+];
+
+const socialSciDepts: Department[] = [
+  { id: "eco", name: "Economics" },
+  { id: "pol", name: "Political Science" },
+  { id: "soc", name: "Sociology" },
+  { id: "psy", name: "Psychology" },
+  { id: "pub", name: "Public Administration" },
+  { id: "mas", name: "Mass Communication" },
+  { id: "geo-ss", name: "Geography" },
+  { id: "ir", name: "International Relations" },
+];
+
+const artsDepts: Department[] = [
+  { id: "eng", name: "English & Literary Studies" },
+  { id: "his", name: "History & International Studies" },
+  { id: "phi", name: "Philosophy" },
+  { id: "rel", name: "Religious Studies" },
+  { id: "lin", name: "Linguistics" },
+  { id: "fre", name: "French" },
+  { id: "mus", name: "Music" },
+  { id: "the", name: "Theatre Arts" },
+  { id: "fin", name: "Fine & Applied Arts" },
+];
+
+const lawDepts: Department[] = [
+  { id: "law", name: "Law" },
+];
+
+const medDepts: Department[] = [
+  { id: "med", name: "Medicine & Surgery" },
+  { id: "nur", name: "Nursing Science" },
+  { id: "pha", name: "Pharmacy" },
+  { id: "mls", name: "Medical Laboratory Science" },
+  { id: "ana", name: "Anatomy" },
+  { id: "physio", name: "Physiology" },
+  { id: "phn", name: "Public Health" },
+];
+
+const educationDepts: Department[] = [
+  { id: "edu-sc", name: "Science Education" },
+  { id: "edu-arts", name: "Arts Education" },
+  { id: "edu-tech", name: "Educational Technology" },
+  { id: "guid", name: "Guidance & Counselling" },
+  { id: "edu-mgmt", name: "Educational Management" },
+  { id: "ece", name: "Early Childhood Education" },
+  { id: "phy-ed", name: "Physical & Health Education" },
+];
+
+const agricDepts: Department[] = [
+  { id: "agr", name: "Agronomy" },
+  { id: "ans", name: "Animal Science" },
+  { id: "fwm", name: "Forestry & Wildlife Management" },
+  { id: "age-eco", name: "Agricultural Economics" },
+  { id: "sse", name: "Soil Science" },
+  { id: "fst", name: "Food Science & Technology" },
+  { id: "fis", name: "Fisheries" },
+  { id: "agx", name: "Agricultural Extension" },
+];
+
+const mgmtSciDepts: Department[] = [
+  { id: "acc", name: "Accounting" },
+  { id: "bus", name: "Business Administration" },
+  { id: "ban", name: "Banking & Finance" },
+  { id: "mkt", name: "Marketing" },
+  { id: "ins", name: "Insurance" },
+  { id: "act", name: "Actuarial Science" },
+];
+
+const envSciDepts: Department[] = [
+  { id: "arc", name: "Architecture" },
+  { id: "bld", name: "Building Technology" },
+  { id: "est", name: "Estate Management" },
+  { id: "qty", name: "Quantity Surveying" },
+  { id: "urp", name: "Urban & Regional Planning" },
+  { id: "svy", name: "Surveying & Geoinformatics" },
+];
+
+const pharmDepts: Department[] = [
+  { id: "pcol", name: "Pharmacology" },
+  { id: "pcog", name: "Pharmacognosy" },
+  { id: "pchm", name: "Pharmaceutical Chemistry" },
+  { id: "pmic", name: "Pharmaceutical Microbiology" },
+  { id: "cpp", name: "Clinical Pharmacy" },
+  { id: "pit", name: "Pharmaceutics & Industrial Pharmacy" },
+];
+
+const nursingDepts: Department[] = [
+  { id: "gnur", name: "General Nursing" },
+  { id: "mnur", name: "Midwifery" },
+  { id: "phnur", name: "Public Health Nursing" },
+  { id: "psynur", name: "Psychiatric Nursing" },
+  { id: "pednur", name: "Paediatric Nursing" },
+  { id: "cnur", name: "Community Nursing" },
+];
+
+// ─── Helper to create standard faculties ────────────────────────────
+
+function stdFaculties(opts?: {
+  noEngineering?: boolean;
+  noLaw?: boolean;
+  noMedicine?: boolean;
+  noAgriculture?: boolean;
+  noEnvSci?: boolean;
+  noPharmacy?: boolean;
+  noMgmtSci?: boolean;
+  extraFaculties?: Faculty[];
+}): Faculty[] {
+  const facs: Faculty[] = [
+    { id: "science", name: "Faculty of Science", departments: scienceDepts },
+    ...(!opts?.noEngineering ? [{ id: "engineering", name: "Faculty of Engineering", departments: engineeringDepts }] : []),
+    { id: "social-sciences", name: "Faculty of Social Sciences", departments: socialSciDepts },
+    { id: "arts", name: "Faculty of Arts", departments: artsDepts },
+    ...(!opts?.noLaw ? [{ id: "law", name: "Faculty of Law", departments: lawDepts }] : []),
+    ...(!opts?.noMedicine ? [{ id: "medicine", name: "Faculty of Medicine / Health Sciences", departments: medDepts }] : []),
+    { id: "education", name: "Faculty of Education", departments: educationDepts },
+    ...(!opts?.noAgriculture ? [{ id: "agriculture", name: "Faculty of Agriculture", departments: agricDepts }] : []),
+    ...(!opts?.noMgmtSci ? [{ id: "mgmt-sci", name: "Faculty of Management Sciences", departments: mgmtSciDepts }] : []),
+    ...(!opts?.noEnvSci ? [{ id: "env-sci", name: "Faculty of Environmental Sciences", departments: envSciDepts }] : []),
+    ...(!opts?.noPharmacy ? [{ id: "pharmacy", name: "Faculty of Pharmacy", departments: pharmDepts }] : []),
+    ...(opts?.extraFaculties || []),
+  ];
+  return facs;
+}
+
+// ─── Universities ────────────────────────────────────────────────────
+
 export const universities: University[] = [
+  // ══════════ FEDERAL UNIVERSITIES ══════════
   {
     id: "unical",
     name: "University of Calabar",
     shortName: "UNICAL",
+    type: "federal",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "unilag",
+    name: "University of Lagos",
+    shortName: "UNILAG",
+    type: "federal",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "ui",
+    name: "University of Ibadan",
+    shortName: "UI",
+    type: "federal",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "unn",
+    name: "University of Nigeria, Nsukka",
+    shortName: "UNN",
+    type: "federal",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "oau",
+    name: "Obafemi Awolowo University",
+    shortName: "OAU",
+    type: "federal",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "abu",
+    name: "Ahmadu Bello University",
+    shortName: "ABU",
+    type: "federal",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "uniben",
+    name: "University of Benin",
+    shortName: "UNIBEN",
+    type: "federal",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "unilorin",
+    name: "University of Ilorin",
+    shortName: "UNILORIN",
+    type: "federal",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "unijos",
+    name: "University of Jos",
+    shortName: "UNIJOS",
+    type: "federal",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "unimaid",
+    name: "University of Maiduguri",
+    shortName: "UNIMAID",
+    type: "federal",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "uniport",
+    name: "University of Port Harcourt",
+    shortName: "UNIPORT",
+    type: "federal",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "unizik",
+    name: "Nnamdi Azikiwe University",
+    shortName: "UNIZIK",
+    type: "federal",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "uniabuja",
+    name: "University of Abuja",
+    shortName: "UNIABUJA",
+    type: "federal",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "uniuyo",
+    name: "University of Uyo",
+    shortName: "UNIUYO",
+    type: "federal",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "buk",
+    name: "Bayero University Kano",
+    shortName: "BUK",
+    type: "federal",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "futa",
+    name: "Federal University of Technology, Akure",
+    shortName: "FUTA",
+    type: "federal",
+    faculties: stdFaculties({ noLaw: true, noArts: true } as any),
+  },
+  {
+    id: "futminna",
+    name: "Federal University of Technology, Minna",
+    shortName: "FUT Minna",
+    type: "federal",
+    faculties: stdFaculties({ noLaw: true }),
+  },
+  {
+    id: "futo",
+    name: "Federal University of Technology, Owerri",
+    shortName: "FUTO",
+    type: "federal",
+    faculties: stdFaculties({ noLaw: true }),
+  },
+  {
+    id: "mouau",
+    name: "Michael Okpara University of Agriculture, Umudike",
+    shortName: "MOUAU",
+    type: "federal",
+    faculties: stdFaculties({ noLaw: true }),
+  },
+  {
+    id: "funaab",
+    name: "Federal University of Agriculture, Abeokuta",
+    shortName: "FUNAAB",
+    type: "federal",
+    faculties: stdFaculties({ noLaw: true }),
+  },
+  {
+    id: "fuoye",
+    name: "Federal University, Oye-Ekiti",
+    shortName: "FUOYE",
+    type: "federal",
+    faculties: stdFaculties({ noPharmacy: true }),
+  },
+  {
+    id: "fud",
+    name: "Federal University, Dutse",
+    shortName: "FUD",
+    type: "federal",
+    faculties: stdFaculties({ noPharmacy: true, noEnvSci: true }),
+  },
+  {
+    id: "fukashere",
+    name: "Federal University, Kashere",
+    shortName: "FUKashere",
+    type: "federal",
+    faculties: stdFaculties({ noPharmacy: true, noEnvSci: true }),
+  },
+  {
+    id: "fulafia",
+    name: "Federal University, Lafia",
+    shortName: "FULafia",
+    type: "federal",
+    faculties: stdFaculties({ noPharmacy: true, noEnvSci: true }),
+  },
+  {
+    id: "fulokoja",
+    name: "Federal University, Lokoja",
+    shortName: "FULokoja",
+    type: "federal",
+    faculties: stdFaculties({ noPharmacy: true }),
+  },
+  {
+    id: "funai",
+    name: "Alex Ekwueme Federal University, Ndufu-Alike",
+    shortName: "FUNAI",
+    type: "federal",
+    faculties: stdFaculties({ noPharmacy: true }),
+  },
+  {
+    id: "fugashua",
+    name: "Federal University, Gashua",
+    shortName: "FUGashua",
+    type: "federal",
+    faculties: stdFaculties({ noPharmacy: true, noEnvSci: true, noLaw: true }),
+  },
+  {
+    id: "fuwukari",
+    name: "Federal University, Wukari",
+    shortName: "FUWukari",
+    type: "federal",
+    faculties: stdFaculties({ noPharmacy: true }),
+  },
+  {
+    id: "fugus",
+    name: "Federal University, Gusau",
+    shortName: "FUGUS",
+    type: "federal",
+    faculties: stdFaculties({ noPharmacy: true, noEnvSci: true }),
+  },
+  {
+    id: "fubirnin",
+    name: "Federal University, Birnin Kebbi",
+    shortName: "FUBK",
+    type: "federal",
+    faculties: stdFaculties({ noPharmacy: true, noEnvSci: true }),
+  },
+
+  // ══════════ STATE UNIVERSITIES ══════════
+  {
+    id: "lasu",
+    name: "Lagos State University",
+    shortName: "LASU",
+    type: "state",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "aaua",
+    name: "Adekunle Ajasin University, Akungba",
+    shortName: "AAUA",
+    type: "state",
+    faculties: stdFaculties({ noPharmacy: true }),
+  },
+  {
+    id: "eksu",
+    name: "Ekiti State University",
+    shortName: "EKSU",
+    type: "state",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "abuad",
+    name: "Afe Babalola University, Ado-Ekiti",
+    shortName: "ABUAD",
+    type: "private",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "oou",
+    name: "Olabisi Onabanjo University",
+    shortName: "OOU",
+    type: "state",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "rsust",
+    name: "Rivers State University",
+    shortName: "RSU",
+    type: "state",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "delsu",
+    name: "Delta State University, Abraka",
+    shortName: "DELSU",
+    type: "state",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "imsu",
+    name: "Imo State University",
+    shortName: "IMSU",
+    type: "state",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "asu",
+    name: "Abia State University",
+    shortName: "ABSU",
+    type: "state",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "ebsu",
+    name: "Ebonyi State University",
+    shortName: "EBSU",
+    type: "state",
+    faculties: stdFaculties({ noPharmacy: true }),
+  },
+  {
+    id: "esut",
+    name: "Enugu State University of Science & Technology",
+    shortName: "ESUT",
+    type: "state",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "crutech",
+    name: "Cross River University of Technology",
+    shortName: "CRUTECH",
+    type: "state",
+    faculties: stdFaculties({ noLaw: true, noPharmacy: true }),
+  },
+  {
+    id: "aku",
+    name: "Akwa Ibom State University",
+    shortName: "AKSU",
+    type: "state",
+    faculties: stdFaculties({ noPharmacy: true }),
+  },
+  {
+    id: "basu",
+    name: "Bauchi State University, Gadau",
+    shortName: "BASUG",
+    type: "state",
+    faculties: stdFaculties({ noPharmacy: true, noEnvSci: true }),
+  },
+  {
+    id: "bsu",
+    name: "Benue State University",
+    shortName: "BSU",
+    type: "state",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "ksusta",
+    name: "Kaduna State University",
+    shortName: "KASU",
+    type: "state",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "kwasu",
+    name: "Kwara State University",
+    shortName: "KWASU",
+    type: "state",
+    faculties: stdFaculties({ noPharmacy: true }),
+  },
+  {
+    id: "osustech",
+    name: "Ondo State University of Science & Technology",
+    shortName: "OSUSTECH",
+    type: "state",
+    faculties: stdFaculties({ noLaw: true, noPharmacy: true }),
+  },
+  {
+    id: "lautech",
+    name: "Ladoke Akintola University of Technology",
+    shortName: "LAUTECH",
+    type: "state",
+    faculties: stdFaculties({ noLaw: true }),
+  },
+  {
+    id: "uniosun",
+    name: "Osun State University",
+    shortName: "UNIOSUN",
+    type: "state",
+    faculties: stdFaculties(),
+  },
+  {
+    id: "plasu",
+    name: "Plateau State University",
+    shortName: "PLASU",
+    type: "state",
+    faculties: stdFaculties({ noPharmacy: true, noEnvSci: true }),
+  },
+  {
+    id: "gouni",
+    name: "Godfrey Okoye University",
+    shortName: "GOUNI",
+    type: "private",
+    faculties: stdFaculties({ noPharmacy: true, noEnvSci: true }),
+  },
+  {
+    id: "tasued",
+    name: "Tai Solarin University of Education",
+    shortName: "TASUED",
+    type: "state",
     faculties: [
-      {
-        id: "science",
-        name: "Faculty of Science",
-        departments: [
-          { id: "csc", name: "Computer Science" },
-          { id: "math", name: "Mathematics" },
-          { id: "phy", name: "Physics" },
-          { id: "chem", name: "Chemistry" },
-          { id: "micro", name: "Microbiology" },
-          { id: "bio", name: "Biochemistry" },
-          { id: "geo", name: "Geology" },
-        ],
-      },
-      {
-        id: "engineering",
-        name: "Faculty of Engineering",
-        departments: [
-          { id: "cve", name: "Civil Engineering" },
-          { id: "eee", name: "Electrical/Electronics Engineering" },
-          { id: "mce", name: "Mechanical Engineering" },
-          { id: "che", name: "Chemical Engineering" },
-        ],
-      },
-      {
-        id: "social-sciences",
-        name: "Faculty of Social Sciences",
-        departments: [
-          { id: "eco", name: "Economics" },
-          { id: "pol", name: "Political Science" },
-          { id: "soc", name: "Sociology" },
-          { id: "psy", name: "Psychology" },
-          { id: "pub", name: "Public Administration" },
-        ],
-      },
-      {
-        id: "arts",
-        name: "Faculty of Arts",
-        departments: [
-          { id: "eng", name: "English & Literary Studies" },
-          { id: "his", name: "History & International Studies" },
-          { id: "phi", name: "Philosophy" },
-          { id: "rel", name: "Religious Studies" },
-          { id: "lin", name: "Linguistics" },
-        ],
-      },
-      {
-        id: "law",
-        name: "Faculty of Law",
-        departments: [
-          { id: "law", name: "Law" },
-        ],
-      },
-      {
-        id: "medicine",
-        name: "Faculty of Medical Sciences",
-        departments: [
-          { id: "med", name: "Medicine & Surgery" },
-          { id: "nur", name: "Nursing Science" },
-          { id: "pha", name: "Pharmacy" },
-          { id: "mls", name: "Medical Laboratory Science" },
-        ],
-      },
-      {
-        id: "education",
-        name: "Faculty of Education",
-        departments: [
-          { id: "edu-sc", name: "Science Education" },
-          { id: "edu-arts", name: "Arts Education" },
-          { id: "edu-tech", name: "Educational Technology" },
-          { id: "guid", name: "Guidance & Counselling" },
-        ],
-      },
-      {
-        id: "agriculture",
-        name: "Faculty of Agriculture",
-        departments: [
-          { id: "agr", name: "Agronomy" },
-          { id: "ans", name: "Animal Science" },
-          { id: "fwm", name: "Forestry & Wildlife Management" },
-          { id: "age", name: "Agricultural Economics" },
-        ],
-      },
+      { id: "education", name: "Faculty of Education", departments: educationDepts },
+      { id: "science", name: "Faculty of Science", departments: scienceDepts },
+      { id: "social-sciences", name: "Faculty of Social Sciences", departments: socialSciDepts },
+      { id: "arts", name: "Faculty of Arts", departments: artsDepts },
     ],
+  },
+  {
+    id: "coou",
+    name: "Chukwuemeka Odumegwu Ojukwu University",
+    shortName: "COOU",
+    type: "state",
+    faculties: stdFaculties(),
+  },
+
+  // ══════════ COLLEGES OF NURSING / HEALTH ══════════
+  {
+    id: "con-ucth",
+    name: "School of Nursing, UCTH, Calabar",
+    shortName: "SON UCTH",
+    type: "college",
+    faculties: [{ id: "nursing", name: "School of Nursing", departments: nursingDepts }],
+  },
+  {
+    id: "con-luth",
+    name: "School of Nursing, LUTH, Lagos",
+    shortName: "SON LUTH",
+    type: "college",
+    faculties: [{ id: "nursing", name: "School of Nursing", departments: nursingDepts }],
+  },
+  {
+    id: "con-ubth",
+    name: "School of Nursing, UBTH, Benin",
+    shortName: "SON UBTH",
+    type: "college",
+    faculties: [{ id: "nursing", name: "School of Nursing", departments: nursingDepts }],
+  },
+  {
+    id: "con-uith",
+    name: "School of Nursing, UITH, Ilorin",
+    shortName: "SON UITH",
+    type: "college",
+    faculties: [{ id: "nursing", name: "School of Nursing", departments: nursingDepts }],
+  },
+  {
+    id: "con-unth",
+    name: "School of Nursing, UNTH, Enugu",
+    shortName: "SON UNTH",
+    type: "college",
+    faculties: [{ id: "nursing", name: "School of Nursing", departments: nursingDepts }],
+  },
+  {
+    id: "con-oauthc",
+    name: "School of Nursing, OAUTHC, Ile-Ife",
+    shortName: "SON OAUTHC",
+    type: "college",
+    faculties: [{ id: "nursing", name: "School of Nursing", departments: nursingDepts }],
+  },
+  {
+    id: "con-abuth",
+    name: "School of Nursing, ABUTH, Zaria",
+    shortName: "SON ABUTH",
+    type: "college",
+    faculties: [{ id: "nursing", name: "School of Nursing", departments: nursingDepts }],
+  },
+  {
+    id: "con-upth",
+    name: "School of Nursing, UPTH, Port Harcourt",
+    shortName: "SON UPTH",
+    type: "college",
+    faculties: [{ id: "nursing", name: "School of Nursing", departments: nursingDepts }],
+  },
+  {
+    id: "con-juth",
+    name: "School of Nursing, JUTH, Jos",
+    shortName: "SON JUTH",
+    type: "college",
+    faculties: [{ id: "nursing", name: "School of Nursing", departments: nursingDepts }],
+  },
+  {
+    id: "con-umth",
+    name: "School of Nursing, UMTH, Maiduguri",
+    shortName: "SON UMTH",
+    type: "college",
+    faculties: [{ id: "nursing", name: "School of Nursing", departments: nursingDepts }],
   },
 ];
 
-export const levels = ["100 Level", "200 Level", "300 Level", "400 Level", "500 Level"];
+export const levels = ["100 Level", "200 Level", "300 Level", "400 Level", "500 Level", "600 Level"];
 
 export const freshersProcesses: ProcessGuide[] = [
   {
@@ -157,7 +679,7 @@ export const freshersProcesses: ProcessGuide[] = [
       {
         id: 2,
         title: "Accept the admission offer",
-        description: "Click on 'Accept' to confirm your admission to the University of Calabar.",
+        description: "Click on 'Accept' to confirm your admission.",
         tips: ["Screenshot your acceptance page for records"],
       },
       {
@@ -177,8 +699,8 @@ export const freshersProcesses: ProcessGuide[] = [
     steps: [
       {
         id: 1,
-        title: "Visit UNICAL portal",
-        description: "Go to the University of Calabar student portal at portal.unical.edu.ng",
+        title: "Visit school portal",
+        description: "Go to your university's student portal.",
       },
       {
         id: 2,
@@ -223,8 +745,7 @@ export const freshersProcesses: ProcessGuide[] = [
       {
         id: 2,
         title: "Visit Admissions Office",
-        description: "Go to the Admissions Office at the Senate Building, Ground Floor.",
-        location: "Senate Building, Ground Floor",
+        description: "Go to the Admissions Office at your institution.",
         tips: ["Go early to avoid long queues", "Dress decently"],
       },
       {
@@ -313,7 +834,7 @@ export const freshersProcesses: ProcessGuide[] = [
       {
         id: 2,
         title: "Log in to student portal",
-        description: "Access the UNICAL student portal with your matric number and password.",
+        description: "Access your school's student portal with your matric number and password.",
       },
       {
         id: 3,

@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useNavigate, Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 import { useStudentProfile } from "@/hooks/useStudentProfile";
 import { useProcessTracker } from "@/hooks/useProcessTracker";
 import { useDocumentChecklist } from "@/hooks/useDocumentChecklist";
@@ -44,12 +45,25 @@ const iconMap: Record<string, React.ReactNode> = {
 type Tab = "tasks" | "deadlines" | "documents" | "updates";
 
 const Dashboard = () => {
-  const { signOut } = useAuth();
+  const { user, signOut } = useAuth();
   const { profile, clearProfile, loading: profileLoading } = useStudentProfile();
   const { getProgress } = useProcessTracker();
   const { checked, toggle } = useDocumentChecklist();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<Tab>("tasks");
+  const [displayName, setDisplayName] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    supabase
+      .from("profiles")
+      .select("display_name")
+      .eq("user_id", user.id)
+      .single()
+      .then(({ data }) => {
+        if (data?.display_name) setDisplayName(data.display_name);
+      });
+  }, [user]);
 
   if (profileLoading) {
     return (
@@ -105,7 +119,9 @@ const Dashboard = () => {
             </div>
           </div>
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-            <p className="text-sm opacity-75 mb-1">Welcome to</p>
+            <p className="text-sm opacity-75 mb-1">
+              {displayName ? `Welcome, ${displayName}` : "Welcome to"}
+            </p>
             <h1 className="text-2xl font-display font-bold mb-1">{uni?.shortName || "University"}</h1>
             <div className="flex items-center gap-2 text-sm opacity-80">
               <MapPin className="w-3.5 h-3.5" />
