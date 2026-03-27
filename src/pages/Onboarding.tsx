@@ -112,6 +112,7 @@ const Onboarding = () => {
               onNext={() => setStep("faculty")}
               onBack={() => setStep("welcome")}
               canProceed={!!selectedUni}
+              searchable
             />
           )}
 
