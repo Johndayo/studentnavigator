@@ -59,5 +59,5 @@ export function useProcessTracker() {
     return totalSteps > 0 ? Math.round((completed / totalSteps) * 100) : 0;
   }, [completedSteps]);
 
-  return { completedSteps, toggleStep, isStepCompleted, getProgress };
+  return { completedSteps, toggleStep, isStepCompleted, getProgress, loading };
 }
