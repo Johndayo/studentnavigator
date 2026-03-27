@@ -45,12 +45,25 @@ const iconMap: Record<string, React.ReactNode> = {
 type Tab = "tasks" | "deadlines" | "documents" | "updates";
 
 const Dashboard = () => {
-  const { signOut } = useAuth();
+  const { user, signOut } = useAuth();
   const { profile, clearProfile, loading: profileLoading } = useStudentProfile();
   const { getProgress } = useProcessTracker();
   const { checked, toggle } = useDocumentChecklist();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<Tab>("tasks");
+  const [displayName, setDisplayName] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    supabase
+      .from("profiles")
+      .select("display_name")
+      .eq("user_id", user.id)
+      .single()
+      .then(({ data }) => {
+        if (data?.display_name) setDisplayName(data.display_name);
+      });
+  }, [user]);
 
   if (profileLoading) {
     return (
