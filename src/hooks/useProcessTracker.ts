@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 export function useProcessTracker() {
   const { user } = useAuth();
   const [completedSteps, setCompletedState] = useState<Record<string, number[]>>({});
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!user) { setCompletedState({}); return; }
