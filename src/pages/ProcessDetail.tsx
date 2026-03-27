@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Navigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { freshersProcesses } from "@/data/universityData";
 import { useProcessTracker } from "@/hooks/useProcessTracker";
@@ -30,11 +30,7 @@ const ProcessDetail = () => {
   }
 
   if (!process) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <p className="text-muted-foreground">Process not found</p>
-      </div>
-    );
+    return <Navigate to="/dashboard" replace />;
   }
 
   const progress = getProgress(process.id, process.steps.length);
