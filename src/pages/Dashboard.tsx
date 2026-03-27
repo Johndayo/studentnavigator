@@ -119,7 +119,9 @@ const Dashboard = () => {
             </div>
           </div>
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-            <p className="text-sm opacity-75 mb-1">Welcome to</p>
+            <p className="text-sm opacity-75 mb-1">
+              {displayName ? `Welcome, ${displayName}` : "Welcome to"}
+            </p>
             <h1 className="text-2xl font-display font-bold mb-1">{uni?.shortName || "University"}</h1>
             <div className="flex items-center gap-2 text-sm opacity-80">
               <MapPin className="w-3.5 h-3.5" />
