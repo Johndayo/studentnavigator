@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useStudentProfile } from "@/hooks/useStudentProfile";
 import { useProcessTracker } from "@/hooks/useProcessTracker";
@@ -59,8 +59,7 @@ const Dashboard = () => {
   }
 
   if (!profile) {
-    navigate("/");
-    return null;
+    return <Navigate to="/" replace />;
   }
 
   const uni = universities.find((u) => u.id === profile.university);

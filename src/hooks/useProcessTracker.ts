@@ -5,9 +5,11 @@ import { useAuth } from '@/contexts/AuthContext';
 export function useProcessTracker() {
   const { user } = useAuth();
   const [completedSteps, setCompletedState] = useState<Record<string, number[]>>({});
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!user) { setCompletedState({}); return; }
+    if (!user) { setCompletedState({}); setLoading(false); return; }
+    setLoading(true);
     supabase
       .from('student_progress')
       .select('process_id, step_id')
@@ -19,6 +21,7 @@ export function useProcessTracker() {
           map[d.process_id].push(d.step_id);
         });
         setCompletedState(map);
+        setLoading(false);
       });
   }, [user]);
 
@@ -56,5 +59,5 @@ export function useProcessTracker() {
     return totalSteps > 0 ? Math.round((completed / totalSteps) * 100) : 0;
   }, [completedSteps]);
 
-  return { completedSteps, toggleStep, isStepCompleted, getProgress };
+  return { completedSteps, toggleStep, isStepCompleted, getProgress, loading };
 }
