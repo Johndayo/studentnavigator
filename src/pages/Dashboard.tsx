@@ -44,11 +44,19 @@ type Tab = "tasks" | "deadlines" | "documents" | "updates";
 
 const Dashboard = () => {
   const { signOut } = useAuth();
-  const { profile, clearProfile } = useStudentProfile();
+  const { profile, clearProfile, loading: profileLoading } = useStudentProfile();
   const { getProgress } = useProcessTracker();
   const { checked, toggle } = useDocumentChecklist();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<Tab>("tasks");
+
+  if (profileLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+      </div>
+    );
+  }
 
   if (!profile) {
     navigate("/");
