@@ -21,6 +21,14 @@ const ProcessDetail = () => {
 
   const process = freshersProcesses.find((p) => p.id === processId);
 
+  if (authLoading || progressLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+      </div>
+    );
+  }
+
   if (!process) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
