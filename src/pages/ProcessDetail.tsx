@@ -2,6 +2,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { freshersProcesses } from "@/data/universityData";
 import { useProcessTracker } from "@/hooks/useProcessTracker";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   ArrowLeft,
   CheckCircle,
@@ -15,7 +16,8 @@ import {
 const ProcessDetail = () => {
   const { processId } = useParams<{ processId: string }>();
   const navigate = useNavigate();
-  const { isStepCompleted, toggleStep, getProgress } = useProcessTracker();
+  const { loading: authLoading } = useAuth();
+  const { isStepCompleted, toggleStep, getProgress, loading: progressLoading } = useProcessTracker();
 
   const process = freshersProcesses.find((p) => p.id === processId);
 

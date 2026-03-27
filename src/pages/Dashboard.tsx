@@ -59,8 +59,7 @@ const Dashboard = () => {
   }
 
   if (!profile) {
-    navigate("/");
-    return null;
+    return <Navigate to="/" replace />;
   }
 
   const uni = universities.find((u) => u.id === profile.university);
