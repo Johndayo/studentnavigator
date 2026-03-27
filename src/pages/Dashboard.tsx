@@ -28,6 +28,7 @@ import {
   Bell,
   CheckSquare,
   MessageSquare,
+  User,
 } from "lucide-react";
 import heroLogo from "@/assets/hero-logo.png";
 
