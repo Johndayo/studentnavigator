@@ -8,7 +8,8 @@ export function useProcessTracker() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!user) { setCompletedState({}); return; }
+    if (!user) { setCompletedState({}); setLoading(false); return; }
+    setLoading(true);
     supabase
       .from('student_progress')
       .select('process_id, step_id')
@@ -20,6 +21,7 @@ export function useProcessTracker() {
           map[d.process_id].push(d.step_id);
         });
         setCompletedState(map);
+        setLoading(false);
       });
   }, [user]);
 
