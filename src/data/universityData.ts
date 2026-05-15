@@ -104,7 +104,6 @@ const lawDepts: Department[] = [
 const medDepts: Department[] = [
   { id: "med", name: "Medicine & Surgery" },
   { id: "nur", name: "Nursing Science" },
-  { id: "pha", name: "Pharmacy" },
   { id: "mls", name: "Medical Laboratory Science" },
   { id: "ana", name: "Anatomy" },
   { id: "physio", name: "Physiology" },
