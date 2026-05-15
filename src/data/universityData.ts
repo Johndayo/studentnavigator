@@ -104,7 +104,6 @@ const lawDepts: Department[] = [
 const medDepts: Department[] = [
   { id: "med", name: "Medicine & Surgery" },
   { id: "nur", name: "Nursing Science" },
-  { id: "pha", name: "Pharmacy" },
   { id: "mls", name: "Medical Laboratory Science" },
   { id: "ana", name: "Anatomy" },
   { id: "physio", name: "Physiology" },
@@ -593,7 +592,7 @@ export const universities: University[] = [
     name: "Covenant University",
     shortName: "CU",
     type: "private",
-    faculties: stdFaculties(),
+    faculties: stdFaculties({ noLaw: true, noMedicine: true, noPharmacy: true, noAgriculture: true }),
   },
   {
     id: "babcock",
@@ -605,7 +604,7 @@ export const universities: University[] = [
   {
     id: "bowen",
     name: "Bowen University",
-    shortName: "BU",
+    shortName: "BowenU",
     type: "private",
     faculties: stdFaculties(),
   },
@@ -614,21 +613,21 @@ export const universities: University[] = [
     name: "Bells University of Technology",
     shortName: "BellsTech",
     type: "private",
-    faculties: stdFaculties({ noLaw: true }),
+    faculties: stdFaculties({ noLaw: true, noMedicine: true, noPharmacy: true, noAgriculture: true }),
   },
   {
     id: "landmark",
     name: "Landmark University",
     shortName: "LMU",
     type: "private",
-    faculties: stdFaculties({ noLaw: true, noMedicine: true }),
+    faculties: stdFaculties({ noLaw: true, noMedicine: true, noPharmacy: true }),
   },
   {
     id: "redeemers",
     name: "Redeemer's University",
     shortName: "RUN",
     type: "private",
-    faculties: stdFaculties({ noPharmacy: true }),
+    faculties: stdFaculties({ noMedicine: true, noPharmacy: true }),
   },
   {
     id: "igbinedion",
