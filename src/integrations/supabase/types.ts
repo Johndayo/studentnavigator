@@ -125,6 +125,36 @@ export type Database = {
         }
         Relationships: []
       }
+      step_due_dates: {
+        Row: {
+          created_at: string
+          due_date: string
+          id: string
+          process_id: string
+          step_id: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          due_date: string
+          id?: string
+          process_id: string
+          step_id: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          due_date?: string
+          id?: string
+          process_id?: string
+          step_id?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       student_progress: {
         Row: {
           completed: boolean
