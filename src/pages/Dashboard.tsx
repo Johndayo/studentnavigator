@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useStudentProfile } from "@/hooks/useStudentProfile";
 import { useProcessTracker } from "@/hooks/useProcessTracker";
+import { useStepDueDates } from "@/hooks/useStepDueDates";
 import { useDocumentChecklist } from "@/hooks/useDocumentChecklist";
 import CrowdUpdates from "@/components/CrowdUpdates";
 import {
