@@ -86,6 +86,8 @@ const ProcessDetail = () => {
         <div className="space-y-4">
           {process.steps.map((step, index) => {
             const completed = isStepCompleted(process.id, step.id);
+            const dueDate = getDueDate(process.id, step.id);
+            const daysLeft = dueDate ? daysBetween(dueDate) : null;
             return (
               <motion.div
                 key={step.id}
