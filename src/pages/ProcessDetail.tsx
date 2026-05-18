@@ -192,7 +192,31 @@ const ProcessDetail = () => {
                         ))}
                       </div>
                     )}
+
+                    {/* Due date */}
+                    <div className="mt-2.5 flex items-center gap-2">
+                      <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <CalendarClock className="w-3.5 h-3.5" />
+                        Due date:
+                      </label>
+                      <input
+                        type="date"
+                        value={dueDate || ""}
+                        onChange={(e) => setDueDate(process.id, step.id, e.target.value || null)}
+                        className="text-xs bg-muted/40 border border-border rounded px-2 py-1 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                      />
+                      {dueDate && (
+                        <button
+                          onClick={() => setDueDate(process.id, step.id, null)}
+                          className="text-muted-foreground hover:text-destructive"
+                          aria-label="Clear due date"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
                   </div>
+
                 </div>
               </motion.div>
             );
