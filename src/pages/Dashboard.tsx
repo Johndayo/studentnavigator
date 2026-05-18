@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useStudentProfile } from "@/hooks/useStudentProfile";
 import { useProcessTracker } from "@/hooks/useProcessTracker";
+import { useStepDueDates } from "@/hooks/useStepDueDates";
 import { useDocumentChecklist } from "@/hooks/useDocumentChecklist";
 import CrowdUpdates from "@/components/CrowdUpdates";
 import {
@@ -60,7 +61,8 @@ type Tab = "tasks" | "deadlines" | "documents" | "updates";
 const Dashboard = () => {
   const { user, signOut } = useAuth();
   const { profile, clearProfile, loading: profileLoading } = useStudentProfile();
-  const { getProgress } = useProcessTracker();
+  const { getProgress, isStepCompleted } = useProcessTracker();
+  const { dueDates } = useStepDueDates();
   const { checked, toggle } = useDocumentChecklist();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<Tab>("tasks");
@@ -186,7 +188,64 @@ const Dashboard = () => {
 
         {activeTab === "deadlines" && (
           <motion.div key="deadlines" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
-            <h2 className="font-display font-bold text-lg text-foreground mb-4">Upcoming Deadlines</h2>
+            {(() => {
+              const stepAlerts = dueDates
+                .filter((d) => !isStepCompleted(d.process_id, d.step_id))
+                .map((d) => {
+                  const proc = freshersProcesses.find((p) => p.id === d.process_id);
+                  const step = proc?.steps.find((s) => s.id === d.step_id);
+                  if (!proc || !step) return null;
+                  const today = new Date(); today.setHours(0, 0, 0, 0);
+                  const target = new Date(d.due_date + "T00:00:00");
+                  const days = Math.ceil((target.getTime() - today.getTime()) / 86400000);
+                  return { proc, step, due: d.due_date, days };
+                })
+                .filter((x): x is NonNullable<typeof x> => x !== null)
+                .sort((a, b) => a.days - b.days);
+
+              return (
+                <>
+                  {stepAlerts.length > 0 && (
+                    <>
+                      <h2 className="font-display font-bold text-lg text-foreground mb-4">Your Step Deadlines</h2>
+                      {stepAlerts.map(({ proc, step, due, days }) => {
+                        const overdue = days < 0;
+                        const soon = days >= 0 && days <= 3;
+                        return (
+                          <button
+                            key={`${proc.id}-${step.id}`}
+                            onClick={() => navigate(`/process/${proc.id}`)}
+                            className={`w-full text-left bg-card rounded-xl p-4 border transition-all shadow-card hover:border-primary/30 ${overdue ? "border-destructive/30" : soon ? "border-warning/30" : "border-border"}`}
+                          >
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="flex items-start gap-3 min-w-0">
+                                <div className={`p-2 rounded-lg flex-shrink-0 ${overdue ? "bg-destructive/10 text-destructive" : soon ? "bg-warning/10 text-warning" : "bg-primary/10 text-primary"}`}>
+                                  {overdue || soon ? <AlertTriangle className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
+                                </div>
+                                <div className="min-w-0">
+                                  <h3 className="font-medium text-foreground text-sm truncate">Step {step.id}: {step.title}</h3>
+                                  <p className="text-xs text-muted-foreground mt-0.5 truncate">{proc.title}</p>
+                                </div>
+                              </div>
+                              <div className="text-right flex-shrink-0">
+                                <p className="text-xs font-medium text-foreground">
+                                  {new Date(due).toLocaleDateString("en-NG", { month: "short", day: "numeric" })}
+                                </p>
+                                <p className={`text-xs mt-0.5 font-medium ${overdue ? "text-destructive" : soon ? "text-warning" : "text-muted-foreground"}`}>
+                                  {overdue ? `Overdue ${Math.abs(days)}d` : days === 0 ? "Due today" : `${days}d left`}
+                                </p>
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                      <div className="h-2" />
+                    </>
+                  )}
+                  <h2 className="font-display font-bold text-lg text-foreground mb-4">Upcoming Deadlines</h2>
+                </>
+              );
+            })()}
             {deadlineAlerts
               .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
               .map((alert) => {

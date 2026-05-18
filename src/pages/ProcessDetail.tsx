@@ -2,6 +2,7 @@ import { useParams, useNavigate, Navigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { freshersProcesses } from "@/data/universityData";
 import { useProcessTracker } from "@/hooks/useProcessTracker";
+import { useStepDueDates } from "@/hooks/useStepDueDates";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   ArrowLeft,
@@ -11,17 +12,29 @@ import {
   FileText,
   Lightbulb,
   Clock,
+  CalendarClock,
+  AlertTriangle,
+  X,
 } from "lucide-react";
+
+const daysBetween = (iso: string) => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const target = new Date(iso + "T00:00:00");
+  return Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+};
 
 const ProcessDetail = () => {
   const { processId } = useParams<{ processId: string }>();
   const navigate = useNavigate();
   const { loading: authLoading } = useAuth();
   const { isStepCompleted, toggleStep, getProgress, loading: progressLoading } = useProcessTracker();
+  const { getDueDate, setDueDate, loading: dueLoading } = useStepDueDates();
+
 
   const process = freshersProcesses.find((p) => p.id === processId);
 
-  if (authLoading || progressLoading) {
+  if (authLoading || progressLoading || dueLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
@@ -73,6 +86,8 @@ const ProcessDetail = () => {
         <div className="space-y-4">
           {process.steps.map((step, index) => {
             const completed = isStepCompleted(process.id, step.id);
+            const dueDate = getDueDate(process.id, step.id);
+            const daysLeft = dueDate ? daysBetween(dueDate) : null;
             return (
               <motion.div
                 key={step.id}
@@ -95,16 +110,42 @@ const ProcessDetail = () => {
                     )}
                   </button>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
                       <span className="text-[10px] font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded">
                         STEP {step.id}
                       </span>
+                      {!completed && daysLeft !== null && (
+                        <span
+                          className={`inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded ${
+                            daysLeft < 0
+                              ? "bg-destructive/10 text-destructive"
+                              : daysLeft <= 3
+                              ? "bg-warning/15 text-warning"
+                              : "bg-muted text-muted-foreground"
+                          }`}
+                        >
+                          {daysLeft < 0 ? (
+                            <>
+                              <AlertTriangle className="w-3 h-3" /> Overdue by {Math.abs(daysLeft)}d
+                            </>
+                          ) : daysLeft === 0 ? (
+                            <>
+                              <AlertTriangle className="w-3 h-3" /> Due today
+                            </>
+                          ) : (
+                            <>
+                              <CalendarClock className="w-3 h-3" /> {daysLeft}d left
+                            </>
+                          )}
+                        </span>
+                      )}
                     </div>
                     <h3
                       className={`font-medium text-sm mb-1 ${
                         completed ? "text-muted-foreground line-through" : "text-foreground"
                       }`}
                     >
+
                       {step.title}
                     </h3>
                     <p className="text-xs text-muted-foreground leading-relaxed">
@@ -151,7 +192,31 @@ const ProcessDetail = () => {
                         ))}
                       </div>
                     )}
+
+                    {/* Due date */}
+                    <div className="mt-2.5 flex items-center gap-2">
+                      <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <CalendarClock className="w-3.5 h-3.5" />
+                        Due date:
+                      </label>
+                      <input
+                        type="date"
+                        value={dueDate || ""}
+                        onChange={(e) => setDueDate(process.id, step.id, e.target.value || null)}
+                        className="text-xs bg-muted/40 border border-border rounded px-2 py-1 text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                      />
+                      {dueDate && (
+                        <button
+                          onClick={() => setDueDate(process.id, step.id, null)}
+                          className="text-muted-foreground hover:text-destructive"
+                          aria-label="Clear due date"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
                   </div>
+
                 </div>
               </motion.div>
             );
