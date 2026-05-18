@@ -61,7 +61,8 @@ type Tab = "tasks" | "deadlines" | "documents" | "updates";
 const Dashboard = () => {
   const { user, signOut } = useAuth();
   const { profile, clearProfile, loading: profileLoading } = useStudentProfile();
-  const { getProgress } = useProcessTracker();
+  const { getProgress, isStepCompleted } = useProcessTracker();
+  const { dueDates } = useStepDueDates();
   const { checked, toggle } = useDocumentChecklist();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<Tab>("tasks");
