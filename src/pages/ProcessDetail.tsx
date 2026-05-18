@@ -2,6 +2,7 @@ import { useParams, useNavigate, Navigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { freshersProcesses } from "@/data/universityData";
 import { useProcessTracker } from "@/hooks/useProcessTracker";
+import { useStepDueDates } from "@/hooks/useStepDueDates";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   ArrowLeft,
@@ -11,13 +12,25 @@ import {
   FileText,
   Lightbulb,
   Clock,
+  CalendarClock,
+  AlertTriangle,
+  X,
 } from "lucide-react";
+
+const daysBetween = (iso: string) => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const target = new Date(iso + "T00:00:00");
+  return Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+};
 
 const ProcessDetail = () => {
   const { processId } = useParams<{ processId: string }>();
   const navigate = useNavigate();
   const { loading: authLoading } = useAuth();
   const { isStepCompleted, toggleStep, getProgress, loading: progressLoading } = useProcessTracker();
+  const { getDueDate, setDueDate, loading: dueLoading } = useStepDueDates();
+
 
   const process = freshersProcesses.find((p) => p.id === processId);
 
