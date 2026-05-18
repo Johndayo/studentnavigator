@@ -110,16 +110,42 @@ const ProcessDetail = () => {
                     )}
                   </button>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
                       <span className="text-[10px] font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded">
                         STEP {step.id}
                       </span>
+                      {!completed && daysLeft !== null && (
+                        <span
+                          className={`inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded ${
+                            daysLeft < 0
+                              ? "bg-destructive/10 text-destructive"
+                              : daysLeft <= 3
+                              ? "bg-warning/15 text-warning"
+                              : "bg-muted text-muted-foreground"
+                          }`}
+                        >
+                          {daysLeft < 0 ? (
+                            <>
+                              <AlertTriangle className="w-3 h-3" /> Overdue by {Math.abs(daysLeft)}d
+                            </>
+                          ) : daysLeft === 0 ? (
+                            <>
+                              <AlertTriangle className="w-3 h-3" /> Due today
+                            </>
+                          ) : (
+                            <>
+                              <CalendarClock className="w-3 h-3" /> {daysLeft}d left
+                            </>
+                          )}
+                        </span>
+                      )}
                     </div>
                     <h3
                       className={`font-medium text-sm mb-1 ${
                         completed ? "text-muted-foreground line-through" : "text-foreground"
                       }`}
                     >
+
                       {step.title}
                     </h3>
                     <p className="text-xs text-muted-foreground leading-relaxed">
