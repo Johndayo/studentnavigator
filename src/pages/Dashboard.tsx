@@ -30,6 +30,12 @@ import {
   CheckSquare,
   MessageSquare,
   User,
+  Heart,
+  IdCard,
+  PlayCircle,
+  Library,
+  Award,
+  Hash,
 } from "lucide-react";
 import heroLogo from "@/assets/hero-logo.png";
 
@@ -40,6 +46,13 @@ const iconMap: Record<string, React.ReactNode> = {
   GraduationCap: <GraduationCap className="w-5 h-5" />,
   BookOpen: <BookOpen className="w-5 h-5" />,
   ClipboardList: <ClipboardList className="w-5 h-5" />,
+  Heart: <Heart className="w-5 h-5" />,
+  IdCard: <IdCard className="w-5 h-5" />,
+  PlayCircle: <PlayCircle className="w-5 h-5" />,
+  Library: <Library className="w-5 h-5" />,
+  Award: <Award className="w-5 h-5" />,
+  Hash: <Hash className="w-5 h-5" />,
+  FileText: <FileText className="w-5 h-5" />,
 };
 
 type Tab = "tasks" | "deadlines" | "documents" | "updates";
