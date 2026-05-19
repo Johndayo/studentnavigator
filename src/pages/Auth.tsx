@@ -34,7 +34,7 @@ const Auth = () => {
           },
         });
         if (error) throw error;
-        toast.success("Check your email for the confirmation link!");
+        toast.success("Account created! Welcome aboard.");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
