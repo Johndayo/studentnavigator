@@ -19,7 +19,11 @@ const Profile = () => {
   const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
-    if (!user) return;
+    if (authLoading) return;
+    if (!user) {
+      setLoading(false);
+      return;
+    }
     const fetchProfile = async () => {
       const { data } = await supabase
         .from("profiles")
@@ -34,7 +38,8 @@ const Profile = () => {
       setLoading(false);
     };
     fetchProfile();
-  }, [user]);
+  }, [user, authLoading]);
+
 
   if (authLoading || loading) {
     return (
