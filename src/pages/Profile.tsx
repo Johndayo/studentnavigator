@@ -33,7 +33,12 @@ const Profile = () => {
       if (data) {
         setDisplayName(data.display_name || "");
         setPhoneNumber(data.phone_number || "");
-        setAvatarUrl(data.avatar_url);
+        if (data.avatar_url) {
+          const { data: signed } = await supabase.storage
+            .from("avatars")
+            .createSignedUrl(data.avatar_url, 3600);
+          setAvatarUrl(signed?.signedUrl ?? null);
+        }
       }
       setLoading(false);
     };
