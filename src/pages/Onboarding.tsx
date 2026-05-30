@@ -20,8 +20,8 @@ const Onboarding = () => {
   const uni = universities.find((u) => u.id === selectedUni);
   const faculty = uni?.faculties.find((f) => f.id === selectedFaculty);
 
-  const handleComplete = () => {
-    setProfile({
+  const handleComplete = async () => {
+    await setProfile({
       university: selectedUni,
       faculty: selectedFaculty,
       department: selectedDept,
@@ -29,6 +29,7 @@ const Onboarding = () => {
     });
     navigate("/dashboard");
   };
+
 
   const stepConfig = {
     welcome: { title: "Welcome", icon: MapPin },
