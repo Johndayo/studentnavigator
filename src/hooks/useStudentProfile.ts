@@ -10,16 +10,25 @@ export interface StudentProfile {
 }
 
 export function useStudentProfile() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [profile, setProfileState] = useState<StudentProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Wait for auth to finish hydrating before deciding anything
+    if (authLoading) {
+      setLoading(true);
+      return;
+    }
+
     if (!user) {
       setProfileState(null);
       setLoading(false);
       return;
     }
+
+    let cancelled = false;
+    setLoading(true);
 
     const fetchProfile = async () => {
       const { data } = await supabase
@@ -27,6 +36,8 @@ export function useStudentProfile() {
         .select('university, faculty, department, level')
         .eq('user_id', user.id)
         .single();
+
+      if (cancelled) return;
 
       if (data?.university && data?.faculty && data?.department && data?.level) {
         setProfileState({
@@ -42,7 +53,12 @@ export function useStudentProfile() {
     };
 
     fetchProfile();
-  }, [user]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, authLoading]);
+
 
   const setProfile = useCallback(async (p: StudentProfile) => {
     if (!user) return;
