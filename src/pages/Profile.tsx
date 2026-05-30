@@ -33,7 +33,12 @@ const Profile = () => {
       if (data) {
         setDisplayName(data.display_name || "");
         setPhoneNumber(data.phone_number || "");
-        setAvatarUrl(data.avatar_url);
+        if (data.avatar_url) {
+          const { data: signed } = await supabase.storage
+            .from("avatars")
+            .createSignedUrl(data.avatar_url, 3600);
+          setAvatarUrl(signed?.signedUrl ?? null);
+        }
       }
       setLoading(false);
     };
@@ -73,16 +78,15 @@ const Profile = () => {
 
       if (uploadError) throw uploadError;
 
-      const { data: urlData } = supabase.storage
+      const { data: urlData } = await supabase.storage
         .from("avatars")
-        .getPublicUrl(filePath);
+        .createSignedUrl(filePath, 3600);
 
-      const publicUrl = urlData.publicUrl + `?t=${Date.now()}`;
-      setAvatarUrl(publicUrl);
+      setAvatarUrl(urlData?.signedUrl ?? null);
 
       await supabase
         .from("profiles")
-        .update({ avatar_url: publicUrl })
+        .update({ avatar_url: filePath })
         .eq("user_id", user.id);
 
       toast({ title: "Avatar updated!" });
