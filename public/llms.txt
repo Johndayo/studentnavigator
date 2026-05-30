@@ -1,0 +1,9 @@
+# Student Navigator
+
+> A step-by-step guide for Nigerian students navigating higher education administrative processes — from clearance to course registration.
+
+Student Navigator helps students manage university paperwork by breaking complex admin tasks into simple, trackable steps. Users can mark sub-steps as complete, set due dates for deadlines, and get alerts before each task is due.
+
+## Optional
+
+- [Project Home](/): Authentication and onboarding entry point.
