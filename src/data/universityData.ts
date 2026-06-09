@@ -986,6 +986,52 @@ export const freshersProcesses: ProcessGuide[] = [
     ],
   },
   {
+    id: "post-utme",
+    title: "Post-UTME",
+    icon: "FileText",
+    category: "clearance",
+    deadline: "Before admission list release",
+    steps: [
+      {
+        id: 1,
+        title: "Check eligibility & cut-off",
+        description: "Confirm your JAMB score meets your institution's Post-UTME cut-off mark.",
+        tips: ["Cut-offs vary by school and course", "Check the school's official website or social media"],
+      },
+      {
+        id: 2,
+        title: "Purchase Post-UTME form",
+        description: "Buy the Post-UTME screening form on your institution's portal within the application window.",
+        documents: ["JAMB registration number", "Email address", "Payment card / bank details"],
+        tips: ["Mind the deadline", "Print the payment receipt"],
+      },
+      {
+        id: 3,
+        title: "Fill the application form",
+        description: "Complete the form with accurate personal, academic and O'Level details.",
+        tips: ["Double-check your O'Level grades and subject combination", "Upload a clear passport photograph"],
+      },
+      {
+        id: 4,
+        title: "Print exam/screening slip",
+        description: "Download and print your Post-UTME slip showing date, time and venue.",
+        documents: ["Post-UTME screening slip"],
+      },
+      {
+        id: 5,
+        title: "Attend the screening / exam",
+        description: "Arrive at the venue on time with your screening slip and a valid means of identification.",
+        documents: ["Screening slip", "JAMB result slip", "O'Level result", "Valid ID"],
+        tips: ["Arrive at least 1 hour early", "Avoid taking phones/bags into the hall"],
+      },
+      {
+        id: 6,
+        title: "Check Post-UTME result",
+        description: "Log back into the portal to check your Post-UTME score and await the admission list.",
+      },
+    ],
+  },
+  {
     id: "acceptance-fee",
     title: "Pay Acceptance Fee",
     icon: "CreditCard",
