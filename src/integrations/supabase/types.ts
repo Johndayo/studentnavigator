@@ -83,6 +83,57 @@ export type Database = {
         }
         Relationships: []
       }
+      institution_guides: {
+        Row: {
+          category: string
+          created_at: string
+          deadline: string | null
+          icon: string
+          id: string
+          process_id: string
+          sort_order: number
+          source: string
+          status: string
+          steps: Json
+          title: string
+          university: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          deadline?: string | null
+          icon?: string
+          id?: string
+          process_id: string
+          sort_order?: number
+          source?: string
+          status?: string
+          steps?: Json
+          title: string
+          university: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          deadline?: string | null
+          icon?: string
+          id?: string
+          process_id?: string
+          sort_order?: number
+          source?: string
+          status?: string
+          steps?: Json
+          title?: string
+          university?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -205,6 +256,22 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_list_staff: {
+        Args: never
+        Returns: {
+          email: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }[]
+      }
+      admin_set_role_by_email: {
+        Args: {
+          _email: string
+          _grant: boolean
+          _role: Database["public"]["Enums"]["app_role"]
+        }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
