@@ -10,10 +10,13 @@ import { useDocumentChecklist } from "@/hooks/useDocumentChecklist";
 import CrowdUpdates from "@/components/CrowdUpdates";
 import {
   universities,
-  freshersProcesses,
   deadlineAlerts,
   documentChecklist,
+  type ProcessGuide,
 } from "@/data/universityData";
+import { useGuides } from "@/hooks/useGuides";
+import { useStaffRole } from "@/hooks/useStaffRole";
+import { daysUntil, shouldRemind, fireReminders, notificationsSupported, type ReminderItem } from "@/lib/reminders";
 import {
   CheckCircle,
   CreditCard,
@@ -37,6 +40,7 @@ import {
   Library,
   Award,
   Hash,
+  ShieldCheck,
 } from "lucide-react";
 import heroLogo from "@/assets/hero-logo.png";
 
@@ -64,9 +68,12 @@ const Dashboard = () => {
   const { getProgress, isStepCompleted } = useProcessTracker();
   const { dueDates } = useStepDueDates();
   const { checked, toggle } = useDocumentChecklist();
+  const { guides: freshersProcesses, loading: guidesLoading } = useGuides(profile?.university);
+  const { isStaff } = useStaffRole();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<Tab>("tasks");
   const [displayName, setDisplayName] = useState<string | null>(null);
+  const [notifPerm, setNotifPerm] = useState<string>(notificationsSupported() ? Notification.permission : "unsupported");
 
   useEffect(() => {
     if (!user) return;
@@ -80,7 +87,34 @@ const Dashboard = () => {
       });
   }, [user]);
 
-  if (profileLoading) {
+  // Browser reminders for steps due soon
+  useEffect(() => {
+    if (notifPerm !== "granted" || guidesLoading) return;
+    const items: ReminderItem[] = [];
+    for (const d of dueDates) {
+      if (isStepCompleted(d.process_id, d.step_id)) continue;
+      const proc = freshersProcesses.find((p) => p.id === d.process_id);
+      const step = proc?.steps.find((s) => s.id === d.step_id);
+      if (!proc || !step) continue;
+      const days = daysUntil(d.due_date);
+      if (!shouldRemind(days)) continue;
+      items.push({
+        key: `${d.process_id}-${d.step_id}-${d.due_date}`,
+        title: days < 0 ? "Overdue step" : days === 0 ? "Due today" : `Due in ${days} day${days > 1 ? "s" : ""}`,
+        body: `${proc.title}: ${step.title}`,
+        days,
+      });
+    }
+    fireReminders(items);
+  }, [notifPerm, dueDates, freshersProcesses, guidesLoading]);
+
+  const enableNotifications = async () => {
+    if (!notificationsSupported()) return;
+    const p = await Notification.requestPermission();
+    setNotifPerm(p);
+  };
+
+  if (profileLoading || guidesLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
@@ -116,6 +150,15 @@ const Dashboard = () => {
               <span className="font-display font-bold text-sm opacity-90">Student Navigator</span>
             </div>
             <div className="flex items-center gap-2">
+              {isStaff && (
+                <button
+                  onClick={() => navigate("/admin")}
+                  aria-label="Admin panel"
+                  className="p-2 rounded-lg bg-primary-foreground/10 hover:bg-primary-foreground/20 transition-colors"
+                >
+                  <ShieldCheck className="w-4 h-4" />
+                </button>
+              )}
               <button
                 onClick={() => navigate("/profile")}
                 className="p-2 rounded-lg bg-primary-foreground/10 hover:bg-primary-foreground/20 transition-colors"
@@ -188,6 +231,21 @@ const Dashboard = () => {
 
         {activeTab === "deadlines" && (
           <motion.div key="deadlines" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
+            {notifPerm !== "granted" && notifPerm !== "unsupported" && (
+              <div className="bg-card border border-primary/20 rounded-xl p-4 flex items-center gap-3">
+                <Bell className="w-5 h-5 text-primary flex-shrink-0" />
+                <p className="text-xs text-muted-foreground flex-1">
+                  {notifPerm === "denied"
+                    ? "Reminders are blocked. Allow notifications for this site in your browser settings."
+                    : "Get a reminder on this device 2 days before a step is due."}
+                </p>
+                {notifPerm === "default" && (
+                  <button onClick={enableNotifications} className="text-xs px-3 py-1.5 rounded-lg bg-primary text-primary-foreground flex-shrink-0">
+                    Turn on
+                  </button>
+                )}
+              </div>
+            )}
             {(() => {
               const stepAlerts = dueDates
                 .filter((d) => !isStepCompleted(d.process_id, d.step_id))
@@ -313,7 +371,7 @@ const Dashboard = () => {
 };
 
 interface ProcessCardProps {
-  process: (typeof freshersProcesses)[0];
+  process: ProcessGuide;
   progress: number;
   onNavigate: () => void;
 }

@@ -1,6 +1,7 @@
 import { useParams, useNavigate, Navigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { freshersProcesses } from "@/data/universityData";
+import { useGuides } from "@/hooks/useGuides";
+import { useStudentProfile } from "@/hooks/useStudentProfile";
 import { useProcessTracker } from "@/hooks/useProcessTracker";
 import { useStepDueDates } from "@/hooks/useStepDueDates";
 import { useAuth } from "@/contexts/AuthContext";
@@ -30,11 +31,12 @@ const ProcessDetail = () => {
   const { loading: authLoading } = useAuth();
   const { isStepCompleted, toggleStep, getProgress, loading: progressLoading } = useProcessTracker();
   const { getDueDate, setDueDate, loading: dueLoading } = useStepDueDates();
+  const { profile, loading: profileLoading } = useStudentProfile();
+  const { guides, loading: guidesLoading } = useGuides(profile?.university);
 
+  const process = guides.find((p) => p.id === processId);
 
-  const process = freshersProcesses.find((p) => p.id === processId);
-
-  if (authLoading || progressLoading || dueLoading) {
+  if (authLoading || progressLoading || dueLoading || profileLoading || guidesLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
