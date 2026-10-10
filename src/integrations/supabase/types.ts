@@ -144,6 +144,7 @@ export type Database = {
           id: string
           level: string | null
           phone_number: string | null
+          stage: string
           university: string | null
           updated_at: string
           user_id: string
@@ -157,6 +158,7 @@ export type Database = {
           id?: string
           level?: string | null
           phone_number?: string | null
+          stage?: string
           university?: string | null
           updated_at?: string
           user_id: string
@@ -170,6 +172,7 @@ export type Database = {
           id?: string
           level?: string | null
           phone_number?: string | null
+          stage?: string
           university?: string | null
           updated_at?: string
           user_id?: string
