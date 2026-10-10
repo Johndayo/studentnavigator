@@ -1,0 +1,1 @@
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS stage text NOT NULL DEFAULT 'admitted' CHECK (stage IN ('admitted','registering','in_class'));
