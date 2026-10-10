@@ -79,6 +79,17 @@ const UpdatesPanel = () => {
   };
   useEffect(() => { load(); }, [filter]);
 
+  const [reviews, setReviews] = useState<Record<string, any>>({});
+  const [checking, setChecking] = useState<string | null>(null);
+
+  const aiCheck = async (id: string) => {
+    setChecking(id);
+    const { data, error } = await supabase.functions.invoke("review-update", { body: { updateId: id } });
+    setChecking(null);
+    if (error || data?.error) return toast.error(data?.error || error?.message || "AI check failed");
+    setReviews((r) => ({ ...r, [id]: data.review }));
+  };
+
   const setStatus = async (id: string, status: "approved" | "rejected") => {
     const { error } = await supabase.from("crowd_updates").update({ status, reviewed_by: user!.id }).eq("id", id);
     if (error) return toast.error(error.message);
@@ -87,6 +98,7 @@ const UpdatesPanel = () => {
   };
 
   const uniName = (id: string) => universities.find((u) => u.id === id)?.shortName ?? id;
+  const recLabel: Record<string, string> = { approve: "Recommend: Approve", reject: "Recommend: Reject", needs_review: "Check with the school first" };
 
   return (
     <div className="space-y-3">
@@ -100,7 +112,9 @@ const UpdatesPanel = () => {
       </div>
       {loading ? <p className="text-sm text-muted-foreground">Loading…</p> : rows.length === 0 ? (
         <p className="text-sm text-muted-foreground py-6 text-center">Nothing here.</p>
-      ) : rows.map((u) => (
+      ) : rows.map((u) => {
+        const rv = reviews[u.id];
+        return (
         <div key={u.id} className="bg-card border border-border rounded-xl p-4">
           <div className="flex justify-between gap-3">
             <div className="min-w-0">
@@ -113,11 +127,23 @@ const UpdatesPanel = () => {
               <div className="flex flex-col gap-2 flex-shrink-0">
                 <button onClick={() => setStatus(u.id, "approved")} className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-primary text-primary-foreground"><Check className="w-3.5 h-3.5" /> Approve</button>
                 <button onClick={() => setStatus(u.id, "rejected")} className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg border border-border text-destructive"><X className="w-3.5 h-3.5" /> Reject</button>
+                <button onClick={() => aiCheck(u.id)} disabled={checking === u.id} className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg border border-border text-primary disabled:opacity-50"><Sparkles className="w-3.5 h-3.5" /> {checking === u.id ? "Checking…" : "AI check"}</button>
               </div>
             )}
           </div>
+          {rv && (
+            <div className={`mt-3 rounded-lg border p-3 text-xs space-y-1 ${rv.recommendation === "approve" ? "border-primary/40 bg-primary/5" : rv.recommendation === "reject" ? "border-destructive/40 bg-destructive/5" : "border-accent bg-accent/10"}`}>
+              <p className="font-semibold text-foreground">{recLabel[rv.recommendation] ?? rv.recommendation} · {rv.confidence} confidence</p>
+              {rv.related_task && <p className="text-muted-foreground">Related task: {rv.related_task}</p>}
+              <p className="text-foreground">{rv.reason}</p>
+              {rv.conflicts?.length > 0 && (
+                <ul className="list-disc pl-4 text-muted-foreground">{rv.conflicts.map((c: string, i: number) => <li key={i}>{c}</li>)}</ul>
+              )}
+              <p className="text-[10px] text-muted-foreground">AI suggestion only — you make the final call.</p>
+            </div>
+          )}
         </div>
-      ))}
+      );})}
     </div>
   );
 };
