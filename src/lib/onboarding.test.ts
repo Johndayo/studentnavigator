@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { stageStartIndex } from "./onboarding";
 
-const ids = ["jamb-caps", "acceptance-fee", "course-registration", "school-fees", "begin-classes", "examination"];
+const ids = ["jamb-caps", "acceptance-fee", "course-reg", "school-fees", "begin-classes", "examination"];
 
 describe("stageStartIndex", () => {
   it("just admitted starts at the first task", () => expect(stageStartIndex("admitted", ids)).toBe(0));

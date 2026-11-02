@@ -7,6 +7,8 @@ export interface StudentProfile {
   faculty: string;
   department: string;
   level: string;
+  stage?: string;
+  displayName?: string;
 }
 
 export function useStudentProfile() {
@@ -33,7 +35,7 @@ export function useStudentProfile() {
     const fetchProfile = async () => {
       const { data } = await supabase
         .from('profiles')
-        .select('university, faculty, department, level')
+        .select('university, faculty, department, level, stage')
         .eq('user_id', user.id)
         .single();
 
@@ -45,6 +47,7 @@ export function useStudentProfile() {
           faculty: data.faculty,
           department: data.department,
           level: data.level,
+          stage: data.stage,
         });
       } else {
         setProfileState(null);
@@ -69,6 +72,8 @@ export function useStudentProfile() {
         faculty: p.faculty,
         department: p.department,
         level: p.level,
+        ...(p.stage ? { stage: p.stage } : {}),
+        ...(p.displayName ? { display_name: p.displayName } : {}),
       })
       .eq('user_id', user.id);
     setProfileState(p);
