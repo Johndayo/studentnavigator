@@ -4,6 +4,7 @@ import { useNavigate, Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useStudentProfile } from "@/hooks/useStudentProfile";
+import { stageStartIndex } from "@/lib/onboarding";
 import { useProcessTracker } from "@/hooks/useProcessTracker";
 import { useStepDueDates } from "@/hooks/useStepDueDates";
 import { useDocumentChecklist } from "@/hooks/useDocumentChecklist";
@@ -71,6 +72,7 @@ const Dashboard = () => {
   const { guides: freshersProcesses, loading: guidesLoading } = useGuides(profile?.university);
   const { isStaff } = useStaffRole();
   const navigate = useNavigate();
+  const [showEarlier, setShowEarlier] = useState(false);
   const [activeTab, setActiveTab] = useState<Tab>("tasks");
   const [displayName, setDisplayName] = useState<string | null>(null);
   const [notifPerm, setNotifPerm] = useState<string>(notificationsSupported() ? Notification.permission : "unsupported");
@@ -215,7 +217,16 @@ const Dashboard = () => {
         {activeTab === "tasks" && (
           <motion.div key="tasks" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
             <h2 className="font-display font-bold text-lg text-foreground mb-4">Your Clearance Tasks</h2>
-            {freshersProcesses.map((process) => {
+            {(() => {
+              const start = stageStartIndex(profile.stage, freshersProcesses.map((p) => p.id));
+              const earlier = freshersProcesses.slice(0, start);
+              return (<>
+                {earlier.length > 0 && (
+                  <button onClick={() => setShowEarlier((v) => !v)} className="w-full text-left text-xs text-muted-foreground py-2 hover:text-foreground">
+                    {showEarlier ? "Hide" : "Show"} {earlier.length} earlier tasks you've likely done
+                  </button>
+                )}
+                {(showEarlier ? freshersProcesses : freshersProcesses.slice(start)).map((process) => {
               const progress = getProgress(process.id, process.steps.length);
               return (
                 <ProcessCard
@@ -226,6 +237,8 @@ const Dashboard = () => {
                 />
               );
             })}
+              </>);
+            })()}
           </motion.div>
         )}
 
