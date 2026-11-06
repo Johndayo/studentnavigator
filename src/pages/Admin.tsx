@@ -8,7 +8,9 @@ import type { GuideRow } from "@/hooks/useGuides";
 import { toast } from "@/components/ui/sonner";
 import { ArrowLeft, Check, X, Sparkles, Copy, Pencil, Trash2, Eye, EyeOff, Plus, ShieldCheck } from "lucide-react";
 
-type Tab = "updates" | "guides" | "team";
+import UsersPanel from "@/components/admin/UsersPanel";
+
+type Tab = "users" | "updates" | "guides" | "team";
 
 const Spinner = () => (
   <div className="min-h-screen bg-background flex items-center justify-center">
@@ -29,6 +31,7 @@ const Admin = () => {
   if (!user || !isStaff) return <Navigate to="/dashboard" replace />;
 
   const tabs: { id: Tab; label: string }[] = [
+    { id: "users", label: "Students" },
     { id: "updates", label: "Student updates" },
     { id: "guides", label: "School guides" },
     ...(isAdmin ? [{ id: "team" as Tab, label: "Team" }] : []),
@@ -56,6 +59,7 @@ const Admin = () => {
         </div>
       </div>
       <div className="max-w-3xl mx-auto px-6 py-6">
+        {tab === "users" && <UsersPanel />}
         {tab === "updates" && <UpdatesPanel />}
         {tab === "guides" && <GuidesPanel />}
         {tab === "team" && isAdmin && <TeamPanel />}

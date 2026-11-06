@@ -267,6 +267,23 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_list_users: {
+        Args: never
+        Returns: {
+          contact: string
+          created_at: string
+          department: string
+          display_name: string
+          docs_checked: number
+          faculty: string
+          last_sign_in_at: string
+          level: string
+          stage: string
+          steps_done: number
+          university: string
+          user_id: string
+        }[]
+      }
       admin_set_role_by_email: {
         Args: {
           _email: string
