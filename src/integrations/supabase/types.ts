@@ -29,6 +29,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -67,6 +68,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           checked?: boolean
           created_at?: string
@@ -94,12 +96,13 @@ export type Database = {
           sort_order: number
           source: string
           status: string
-          steps: Json
+          steps: NonNullable<Json>
           title: string
           university: string
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -110,7 +113,7 @@ export type Database = {
           sort_order?: number
           source?: string
           status?: string
-          steps?: Json
+          steps?: NonNullable<Json>
           title: string
           university: string
           updated_at?: string
@@ -126,7 +129,7 @@ export type Database = {
           sort_order?: number
           source?: string
           status?: string
-          steps?: Json
+          steps?: NonNullable<Json>
           title?: string
           university?: string
           updated_at?: string
@@ -149,6 +152,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -189,6 +193,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           due_date: string
@@ -218,6 +223,7 @@ export type Database = {
           step_id: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed?: boolean
           created_at?: string
@@ -242,6 +248,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -260,7 +267,7 @@ export type Database = {
     }
     Functions: {
       admin_list_staff: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           email: string
           role: Database["public"]["Enums"]["app_role"]
@@ -268,7 +275,7 @@ export type Database = {
         }[]
       }
       admin_list_users: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           contact: string
           created_at: string
