@@ -17,7 +17,7 @@ import {
 } from "@/data/universityData";
 import { useGuides } from "@/hooks/useGuides";
 import { useStaffRole } from "@/hooks/useStaffRole";
-import { daysUntil, shouldRemind, fireReminders, notificationsSupported, type ReminderItem } from "@/lib/reminders";
+import { daysUntil, filterUpcomingDeadlineAlerts, shouldRemind, fireReminders, notificationsSupported, type ReminderItem } from "@/lib/reminders";
 import {
   CheckCircle,
   CreditCard,
@@ -133,6 +133,7 @@ const Dashboard = () => {
   const dept = faculty?.departments.find((d) => d.id === profile.department);
 
   const checkedCount = documentChecklist.filter((d) => checked[d.id]).length;
+  const upcomingDeadlineAlerts = filterUpcomingDeadlineAlerts(deadlineAlerts);
 
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: "tasks", label: "Tasks", icon: <ClipboardList className="w-4 h-4" /> },
@@ -317,7 +318,7 @@ const Dashboard = () => {
                 </>
               );
             })()}
-            {deadlineAlerts
+            {upcomingDeadlineAlerts
               .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
               .map((alert) => {
                 const daysLeft = Math.ceil((new Date(alert.date).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
@@ -345,6 +346,11 @@ const Dashboard = () => {
                   </div>
                 );
               })}
+            {upcomingDeadlineAlerts.length === 0 && (
+              <p className="text-sm text-muted-foreground rounded-xl border border-dashed border-border bg-card p-4">
+                No current general deadlines are listed. Add a due date inside a task to get a personal alert.
+              </p>
+            )}
           </motion.div>
         )}
 

@@ -9,6 +9,11 @@ export const daysUntil = (iso: string, now = new Date()) => {
   return Math.ceil((target.getTime() - today.getTime()) / 86400000);
 };
 
+/** Keep general deadline cards current while preserving deadlines due today. */
+export function filterUpcomingDeadlineAlerts<T extends { date: string }>(alerts: T[], now = new Date()): T[] {
+  return alerts.filter((alert) => daysUntil(alert.date, now) >= 0);
+}
+
 export const shouldRemind = (days: number) => days <= REMINDER_WINDOW_DAYS;
 
 export const notificationsSupported = () => typeof window !== "undefined" && "Notification" in window;

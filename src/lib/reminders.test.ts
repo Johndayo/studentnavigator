@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { daysUntil, shouldRemind } from "./reminders";
+import { daysUntil, filterUpcomingDeadlineAlerts, shouldRemind } from "./reminders";
 
 describe("reminders", () => {
   const now = new Date("2026-10-03T10:00:00");
@@ -11,5 +11,14 @@ describe("reminders", () => {
     expect(shouldRemind(2)).toBe(true);
     expect(shouldRemind(-1)).toBe(true);
     expect(shouldRemind(3)).toBe(false);
+  });
+  it("keeps current and future general deadlines but hides past ones", () => {
+    const alerts = [
+      { id: "past", date: "2026-10-02" },
+      { id: "today", date: "2026-10-03" },
+      { id: "future", date: "2026-10-04" },
+    ];
+
+    expect(filterUpcomingDeadlineAlerts(alerts, now).map((alert) => alert.id)).toEqual(["today", "future"]);
   });
 });
