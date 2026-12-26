@@ -1,452 +1,182 @@
-# Student Navigator 
+# Student Navigator
 
-STUDENT NAVIGATOR
+[![Live site](https://img.shields.io/badge/live-studentnavigator.site-14B8A6)](https://studentnavigator.site)
 
-A Digital Guide for Nigerian Universities
+**Student Navigator** is a mobile-first digital guide for university students in Nigeria. It turns fragmented admission and campus processes into clear, personalized, step-by-step tasks.
 
-Start with University of Calabar, then expand to other schools later.
+The live application is available at **[studentnavigator.site](https://studentnavigator.site)**.
 
-1. Core Problem
+## What it does
 
-In most Nigerian universities:
+Student Navigator helps students move through university processes by:
 
-Fresh students do not know:
+- Personalizing guidance for their institution, faculty, department, and level
+- Breaking tasks into actionable steps with required documents, locations, deadlines, and tips
+- Tracking completed steps and overall process progress
+- Allowing students to set personal due dates and receive browser reminders
+- Showing community updates about real changes on campus
+- Providing staff tools for moderating updates, managing guides, and administering the student team
 
-admission clearance steps
+The app currently includes onboarding data for more than 100 Nigerian institutions, including federal, state, private, and nursing institutions.
 
-departmental processes
+## Core features
 
-where offices are located
+### Personalized onboarding
 
-deadlines
+Students create a profile by selecting:
 
-how course registration works
+- Institution
+- Faculty
+- Department
+- Academic level
+- Where they are currently in the university journey
 
-how school fees payment works
+The dashboard starts from the student's selected stage and keeps completed stages available for review.
 
-hostel processes
+### Step-by-step process guides
 
-faculty rules
+The built-in guide library contains 16 common university processes, including:
 
-Because of this they depend on:
+- JAMB CAPS admission acceptance
+- Post-UTME
+- Acceptance fee payment
+- Admissions clearance
+- Faculty and department clearance
+- Medical and hostel registration
+- Course registration
+- Examination and student ID processes
 
-senior students
+Published institution guides from Supabase take priority for a selected school. If no published guide exists, the app automatically falls back to the built-in guide templates.
 
-WhatsApp groups
+### Personal task management
 
-trial and error
+Students can:
 
-This leads to:
+- Complete or reopen individual steps
+- Monitor progress for each process
+- Add and clear due dates for steps
+- See overdue and upcoming deadlines
+- Enable browser notifications for steps due within two days
 
-missed deadlines
+### Documents and deadlines
 
-wrong information
+The dashboard provides a document checklist and a combined deadline view for personal step dates and general campus alerts.
 
-unnecessary stress
+### Community updates
 
-2. Core Solution
+Students can submit changes or notices for their institution. Submissions remain pending until an admin or moderator approves or rejects them.
 
-STUDENT NAVIGATOR
+Moderators can also use an AI-assisted review function to produce a recommendation and confidence level. The final publishing decision remains with staff.
 
-An app that guides students step-by-step through every university process.
+### Staff administration
 
-Think of it as:
+The staff-only admin panel supports:
 
-Google Maps for University Processes
+- Student account listing
+- Community update moderation
+- Institution guide editing and publishing
+- Manual or AI-generated draft guides
+- Admin-only staff role management
 
-Instead of directions to a location, it gives directions to complete university tasks.
+Role checks use the `user_roles` table and the `has_role` database function; staff roles are not stored on student profiles.
 
-Example:
+## Tech stack
 
-Goal: Complete Freshers Clearance
+- **Frontend:** React 18, TypeScript, Vite
+- **Styling:** Tailwind CSS, shadcn/ui, Radix UI
+- **Routing and state:** React Router, TanStack Query
+- **Backend:** Supabase Auth, Postgres, Row Level Security
+- **Edge functions:** Supabase Functions
+- **Animations:** Framer Motion
+- **Testing:** Vitest, Testing Library
 
-The app shows:
+## Project structure
 
-Step 1
+```text
+src/
+  assets/                Images and static assets
+  components/            Shared UI and feature components
+  contexts/              Authentication context
+  data/                  Institution and process templates
+  hooks/                 Student profile, guides, progress, and reminder hooks
+  lib/                   Reusable helpers and tests
+  pages/                 Application routes
+  integrations/supabase/ Supabase client and generated database types
+supabase/
+  functions/             AI guide and update review edge functions
+  migrations/            Database schema and security migrations
+```
 
-Go to Admissions Office
+## Local development
 
-Step 2
+### Prerequisites
 
-Upload O'level result
+- Node.js 18 or newer
+- npm
+- A Supabase project
 
-Step 3
+### Setup
 
-Pay acceptance fee
+1. Clone the repository and install dependencies:
 
-Step 4
+```bash
+npm install
+```
 
-Faculty clearance
+2. Create a local environment file:
 
-Step 5
+```bash
+cp .env.example .env
+```
 
-Department clearance
+3. Add the Supabase project URL and anonymous key:
 
-Step 6
+```env
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
+```
 
-Course registration
+4. Start the development server:
 
-3. Core Features of STUDENT NAVIGATOR
-
-1. Freshers Onboarding Guide
-
-When a student opens the app:
-
-They select:
-
-School
-
-Faculty
-
-Department
-
-Level
-
-Example:
-
-School:
-
-University of Calabar
-
-Faculty:
-
-Science
-
-Department:
-
-Computer Science
-
-Then the app generates a personalized guide.
-
-2. Step-by-Step Process Navigator
-
-Example: Admission Clearance
-
-Copy code
-
-
-
-Step 1: Accept admission on JAMB CAPS
-
-Step 2: Pay acceptance fee
-
-Step 3: Print admission letter
-
-Step 4: Go to admissions office
-
-Step 5: Faculty clearance
-
-Step 6: Departmental clearance
-
-Each step includes:
-
-documents required
-
-office location
-
-deadline
-
-tips
-
-3. Campus Map
-
-Interactive map showing:
-
-faculties
-
-departments
-
-hostels
-
-library
-
-medical center
-
-administrative buildings
-
-4. Document Checklist
-
-Example:
-
-For clearance you need:
-
-WAEC result
-
-Birth certificate
-
-Local government certificate
-
-Passport photos
-
-JAMB admission letter
-
-The app checks them off as you upload them.
-
-5. Deadline Alerts
-
-Students receive alerts for:
-
-course registration
-
-fee payment
-
-faculty clearance
-
-exam registration
-
-6. Department Knowledge Base
-
-Each department contains:
-
-course outlines
-
-lecturers
-
-office locations
-
-departmental rules
-
-important announcements
-
-7. Student Questions AI
-
-Students can ask:
-
-"How do I do my clearance?"
-
-"Where is the admissions office?"
-
-"What documents do I need for hostel?"
-
-The AI answers based on school-specific knowledge.
-
-8. Crowd Updates
-
-Students can submit updates:
-
-Example:
-
-"Faculty clearance moved to Room 205."
-
-Moderators verify before publishing.
-
-4. Platform Structure
-
-STUDENT NAVIGATOR must have four layers.
-
-Layer 1 — University
-
-Example:
-
-University of Calabar
-
-University of Lagos
-
-University of Ibadan
-
-Layer 2 — Faculty
-
-Example in UNICAL:
-
-Faculty of Science
-
-Faculty of Engineering
-
-Faculty of Medicine
-
-Faculty of Law
-
-Faculty of Social Sciences
-
-Layer 3 — Department
-
-Example under Faculty of Science:
-
-Computer Science
-
-Mathematics
-
-Physics
-
-Chemistry
-
-Microbiology
-
-Layer 4 — Processes
-
-Each department has guides for:
-
-Freshers clearance
-
-Course registration
-
-Hostel application
-
-Faculty registration
-
-Department registration
-
-Exam registration
-
-5. Example User Journey
-
-A student opens the app.
-
-Selects:
-
-School
-
-→ University of Calabar
-
-Faculty
-
-→ Science
-
-Department
-
-→ Computer Science
-
-Level
-
-→ 100 Level
-
-The app generates:
-
-Your Current Tasks
-
-Pay Acceptance Fee
-
-Admissions Clearance
-
-Faculty Clearance
-
-Department Clearance
-
-Course Registration
-
-Each task contains:
-
-steps
-
-documents
-
-location
-
-deadline
-
-6. Expansion Model
-
-After UNICAL, expand to:
-
-University of Lagos
-
-Ahmadu Bello University
-
-University of Nigeria, Nsukka
-
-Obafemi Awolowo University
-
-Eventually covering all Nigerian universities.
-
-7. Monetization Model
-
-Possible revenue sources:
-
-Premium Student Features
-
-₦1,000 – ₦3,000 yearly
-
-Includes:
-
-AI guidance
-
-smart reminders
-
-document storage
-
-University Partnerships
-
-Universities pay to:
-
-update information
-
-manage student announcements
-
-Hostel & Service Listings
-
-Students find:
-
-hostels
-
-printing services
-
-textbooks
-
-tutors
-
-Businesses pay listing fees.
-
-8. Why This Can Succeed
-
-Nigeria has:
-
-Over 2 million university students.
-
-Every year:
-
-thousands of confused freshers
-
-fragmented information
-
-no unified guidance platform
-
-STUDENT NAVIGATOR becomes the operating system for university navigation.
-
-9. Minimum Viable Product (MVP)
-
-Start small.
-
-Focus only on:
-
-University of Calabar
-
-Include:
-
-Freshers process guide
-
-Deadline alerts
-
-Document checklist
-
-Department guides
-
-Then expand.
-
-10. Vision
-
-STUDENT NAVIGATOR becomes:
-
-The national operating system for navigating Nigerian universities.
-
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://studentnavigator.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/f39638da-81f9-48b6-9b18-54d80f570ade).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+```bash
 npm run dev
 ```
+
+The app is served by Vite, usually at `http://localhost:5173`.
+
+## Supabase setup
+
+Apply the migrations in `supabase/migrations/` to create the authentication-backed student profile, process progress, guide, update moderation, and role-management tables.
+
+Deploy the edge functions in `supabase/functions/` if you need:
+
+- `generate-guide` for staff AI guide drafts
+- `review-update` for AI-assisted community update reviews
+
+Configure each function's required provider credentials in your Supabase project environment. AI drafts are saved as drafts and must be reviewed or published by staff.
+
+## Available scripts
+
+```bash
+npm run dev       # Start the Vite development server
+npm run build     # Create a production build
+npm run preview   # Preview the production build
+npm run test      # Run Vitest once
+npm run test:watch
+npm run lint      # Run ESLint
+```
+
+## Implementation notes
+
+- Published guides come from `institution_guides`; built-in guides in `universityData.ts` are the fallback and template library.
+- Student progress and due dates are stored per account.
+- Browser reminders run locally once per step per day and are independent of server push notifications.
+- Community and AI-generated updates only become public after staff approval or publication.
+- The admin student list uses the staff-only `admin_list_users` database function so student emails are not exposed directly to the browser.
+
+## Contributing
+
+1. Create a branch from `main`.
+2. Make focused changes that preserve the existing mobile-first experience.
+3. Run the relevant tests and lint checks.
+4. Open a pull request with a clear description and screenshots for UI changes.
