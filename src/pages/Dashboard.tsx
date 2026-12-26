@@ -173,6 +173,8 @@ const Dashboard = () => {
                   await signOut();
                   navigate("/");
                 }}
+                aria-label="Sign out"
+                title="Sign out"
                 className="p-2 rounded-lg bg-primary-foreground/10 hover:bg-primary-foreground/20 transition-colors"
               >
                 <LogOut className="w-4 h-4" />
