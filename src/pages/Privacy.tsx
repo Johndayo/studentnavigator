@@ -47,10 +47,10 @@ const Privacy = () => (
       <p className="mt-3">
         Authorized staff may use AI-assisted tools to review a submitted community update or draft
         an institution guide. For update review, the update text and related school details, together
-        with relevant published guide content, are sent through the Lovable AI Gateway to its
-        configured model provider for a recommendation. Guide drafting sends the institution and
-        guide-template information. AI results are recommendations or drafts, not automatic
-        publication decisions.
+        with relevant published guide content, are sent through the third-party AI gateway
+        configured for the service to its model provider for a recommendation. Guide drafting
+        sends the institution and guide-template information. AI results are recommendations or
+        drafts, not automatic publication decisions.
       </p>
     </section>
 

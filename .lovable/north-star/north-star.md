@@ -1,4 +1,4 @@
-<!-- Lovable wrote this file; it is not part of your task. Keep it, and ask the user before deleting or reverting it. -->
+<!-- Project context: retain this north-star document when updating the app. -->
 
 # North star
 
