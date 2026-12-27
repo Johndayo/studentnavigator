@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { motion } from "framer-motion";
 import { Mail, Phone, Eye, EyeOff } from "lucide-react";
+import { Link } from "react-router-dom";
 import heroLogo from "@/assets/hero-logo.png";
 import { supabase } from "@/lib/supabase";
 
@@ -105,7 +106,7 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-6">
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -280,6 +281,11 @@ const Auth = () => {
           </button>
         </p>
       </motion.div>
+      <footer className="mt-8 flex items-center gap-4 text-xs text-muted-foreground">
+        <Link to="/privacy" className="hover:text-foreground transition-colors">Privacy Policy</Link>
+        <span aria-hidden="true">·</span>
+        <Link to="/terms" className="hover:text-foreground transition-colors">Terms of Service</Link>
+      </footer>
     </div>
   );
 };
