@@ -55,26 +55,26 @@ const features = [
 const LandingPage = () => (
   <div className="min-h-screen bg-background">
     <header className="border-b border-border/70 bg-background/95">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4 sm:px-6">
-        <Link to="/" className="flex items-center gap-2.5" aria-label="Student Navigator home">
-          <img src={heroLogo} alt="" className="h-9 w-9" />
-          <span className="font-display text-sm font-bold text-foreground sm:text-base">
+      <div className="mx-auto flex max-w-6xl flex-nowrap items-center justify-between gap-2 px-4 py-3 sm:px-6 sm:py-4">
+        <Link to="/" className="flex min-w-0 shrink items-center gap-1.5 sm:gap-2.5" aria-label="Student Navigator home">
+          <img src={heroLogo} alt="" className="h-8 w-8 shrink-0 sm:h-9 sm:w-9" />
+          <span className="whitespace-nowrap font-display text-xs font-bold text-foreground sm:text-base">
             <span className="text-gradient">Student</span> Navigator
           </span>
         </Link>
 
-        <nav aria-label="Main navigation" className="order-3 flex w-full items-center justify-center gap-6 text-sm text-muted-foreground sm:order-none sm:w-auto">
+        <nav aria-label="Main navigation" className="hidden items-center gap-6 text-sm text-muted-foreground sm:flex">
           <a href="#how-it-works" className="transition-colors hover:text-foreground">How It Works</a>
           <a href="#features" className="transition-colors hover:text-foreground">Features</a>
         </nav>
 
-        <div className="flex items-center gap-3">
-          <Link to="/auth" className="text-sm font-medium text-foreground transition-colors hover:text-primary">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+          <Link to="/auth" className="inline-flex min-h-11 items-center whitespace-nowrap px-1.5 text-xs font-medium text-foreground transition-colors hover:text-primary sm:px-0 sm:text-sm">
             Sign In
           </Link>
           <Link
             to="/auth?mode=signup"
-            className="rounded-lg gradient-hero px-3 py-2 text-xs font-semibold text-primary-foreground shadow-card transition-shadow hover:shadow-card-hover sm:px-4 sm:text-sm"
+            className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg gradient-hero px-2.5 text-xs font-semibold text-primary-foreground shadow-card transition-shadow hover:shadow-card-hover sm:px-4 sm:text-sm"
           >
             Get Started
           </Link>
@@ -83,32 +83,32 @@ const LandingPage = () => (
     </header>
 
     <main>
-      <section className="overflow-hidden px-4 pb-16 pt-14 sm:px-6 sm:pb-24 sm:pt-20">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
+      <section className="overflow-hidden px-4 pb-12 pt-10 sm:px-6 sm:pb-24 sm:pt-20">
+        <div className="mx-auto grid max-w-6xl items-center gap-9 sm:gap-12 lg:grid-cols-2 lg:gap-16">
           <div className="mx-auto max-w-xl text-center lg:mx-0 lg:text-left">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/5 px-3 py-1.5 text-xs font-semibold text-primary">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/5 px-3 py-1.5 text-xs font-semibold text-primary sm:mb-5">
               <GraduationCap className="h-4 w-4" />
               Your fresher journey, made clearer
             </div>
-            <h1 className="font-display text-4xl font-bold leading-tight text-foreground sm:text-5xl lg:text-6xl">
+            <h1 className="font-display text-3xl font-bold leading-tight text-foreground sm:text-5xl lg:text-6xl">
               Start university with a{" "}
               <span className="text-gradient">clear path</span>
               {" "}to clearance.
             </h1>
-            <p className="mx-auto mt-5 max-w-lg text-base leading-7 text-muted-foreground sm:text-lg lg:mx-0">
+            <p className="mx-auto mt-4 max-w-lg text-base leading-7 text-muted-foreground sm:mt-5 sm:text-lg lg:mx-0">
               Know what to do next. Get step-by-step guidance for admission clearance,
               registration, and settling into campus life.
             </p>
-            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+            <div className="mt-6 flex flex-col justify-center gap-3 sm:mt-8 sm:flex-row lg:justify-start">
               <Link
                 to="/auth?mode=signup"
-                className="inline-flex items-center justify-center gap-2 rounded-xl gradient-hero px-6 py-3.5 font-display font-semibold text-primary-foreground shadow-card transition-shadow hover:shadow-card-hover"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl gradient-hero px-6 py-3 font-display font-semibold text-primary-foreground shadow-card transition-shadow hover:shadow-card-hover sm:w-auto sm:py-3.5"
               >
                 Get started <ArrowRight className="h-4 w-4" />
               </Link>
               <a
                 href="#how-it-works"
-                className="inline-flex items-center justify-center rounded-xl border border-border bg-card px-6 py-3.5 font-medium text-foreground transition-colors hover:bg-muted"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-border bg-card px-6 py-3 font-medium text-foreground transition-colors hover:bg-muted sm:w-auto sm:py-3.5"
               >
                 See how it works
               </a>
@@ -171,7 +171,7 @@ const LandingPage = () => (
                 A sample preview — your checklist is tailored as you set up your profile.
               </p>
             </div>
-            <div className="absolute -bottom-5 -left-3 hidden items-center gap-2 rounded-xl border border-border bg-card px-4 py-3 shadow-card sm:flex">
+            <div className="relative mt-4 flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-3 shadow-card sm:absolute sm:-bottom-5 sm:-left-3 sm:mt-0">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-secondary/20 text-foreground">
                 <ClipboardCheck className="h-4 w-4" />
               </span>
@@ -181,9 +181,9 @@ const LandingPage = () => (
         </div>
       </section>
 
-      <section id="how-it-works" className="scroll-mt-8 border-y border-border/70 bg-card px-4 py-16 sm:px-6 sm:py-20">
+      <section id="how-it-works" className="scroll-mt-8 border-y border-border/70 bg-card px-4 py-12 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-6xl">
-          <div className="mx-auto mb-10 max-w-2xl text-center">
+          <div className="mx-auto mb-8 max-w-2xl text-center sm:mb-10">
             <p className="text-sm font-semibold text-primary">How it works</p>
             <h2 className="mt-2 font-display text-3xl font-bold text-foreground sm:text-4xl">
               From admission to your next step
@@ -209,9 +209,9 @@ const LandingPage = () => (
         </div>
       </section>
 
-      <section id="features" className="scroll-mt-8 px-4 py-16 sm:px-6 sm:py-20">
+      <section id="features" className="scroll-mt-8 px-4 py-12 sm:px-6 sm:py-20">
         <div className="mx-auto max-w-6xl">
-          <div className="mx-auto mb-10 max-w-2xl text-center">
+          <div className="mx-auto mb-8 max-w-2xl text-center sm:mb-10">
             <p className="text-sm font-semibold text-primary">Made for student life</p>
             <h2 className="mt-2 font-display text-3xl font-bold text-foreground sm:text-4xl">
               The right details, all in one place
@@ -231,7 +231,7 @@ const LandingPage = () => (
         </div>
       </section>
 
-      <section className="px-4 pb-16 sm:px-6 sm:pb-20">
+      <section className="px-4 pb-12 sm:px-6 sm:pb-20">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-5 rounded-2xl gradient-card px-6 py-9 text-center text-primary-foreground sm:flex-row sm:px-10 sm:text-left">
           <div>
             <h2 className="font-display text-2xl font-bold">Your next step starts here.</h2>
@@ -239,7 +239,7 @@ const LandingPage = () => (
           </div>
           <Link
             to="/auth?mode=signup"
-            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-primary-foreground px-5 py-3 font-semibold text-primary transition-opacity hover:opacity-90"
+            className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-primary-foreground px-5 py-3 font-semibold text-primary transition-opacity hover:opacity-90 sm:w-auto"
           >
             Get started <ArrowRight className="h-4 w-4" />
           </Link>
@@ -247,7 +247,7 @@ const LandingPage = () => (
       </section>
     </main>
 
-    <footer className="border-t border-border bg-card px-4 py-7 sm:px-6">
+    <footer className="border-t border-border bg-card px-4 py-5 sm:px-6 sm:py-7">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
         <Link to="/" className="flex items-center gap-2 text-sm font-semibold text-foreground">
           <img src={heroLogo} alt="" className="h-7 w-7" />
@@ -256,9 +256,9 @@ const LandingPage = () => (
         <p className="text-xs text-muted-foreground">
           Need help? <a className="text-primary hover:underline" href="mailto:johnstephenosu@gmail.com">Contact support</a>
         </p>
-        <nav aria-label="Legal links" className="flex items-center gap-5 text-xs text-muted-foreground">
-          <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
-          <Link to="/terms" className="hover:text-foreground">Terms</Link>
+        <nav aria-label="Legal links" className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Link to="/privacy" className="inline-flex min-h-11 items-center px-2 hover:text-foreground">Privacy</Link>
+          <Link to="/terms" className="inline-flex min-h-11 items-center px-2 hover:text-foreground">Terms</Link>
         </nav>
       </div>
     </footer>
