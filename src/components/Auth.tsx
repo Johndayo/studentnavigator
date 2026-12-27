@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { motion } from "framer-motion";
 import { Mail, Phone, Eye, EyeOff } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import heroLogo from "@/assets/hero-logo.png";
 import { supabase } from "@/lib/supabase";
 
@@ -13,7 +13,10 @@ const getErrorMessage = (error: unknown) =>
   error instanceof Error ? error.message : "Something went wrong. Please try again.";
 
 const Auth = () => {
-  const [mode, setMode] = useState<AuthMode>("login");
+  const [searchParams] = useSearchParams();
+  const [mode, setMode] = useState<AuthMode>(() =>
+    searchParams.get("mode") === "signup" ? "signup" : "login"
+  );
   const [method, setMethod] = useState<AuthMethod>("email");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");

@@ -1,0 +1,268 @@
+import { Link } from "react-router-dom";
+import {
+  ArrowRight,
+  Bell,
+  BookOpenCheck,
+  Check,
+  CheckCircle2,
+  ClipboardCheck,
+  FileCheck2,
+  GraduationCap,
+  MapPin,
+} from "lucide-react";
+import heroLogo from "@/assets/hero-logo.png";
+import { documentChecklist } from "@/data/universityData";
+
+const steps = [
+  {
+    number: "01",
+    title: "Choose your school",
+    description: "Select your university, faculty, department, level, and where you are in the process.",
+    icon: GraduationCap,
+  },
+  {
+    number: "02",
+    title: "Follow your guide",
+    description: "Work through practical clearance and registration steps with the documents each step needs.",
+    icon: BookOpenCheck,
+  },
+  {
+    number: "03",
+    title: "Track your progress",
+    description: "Check off documents, mark steps complete, and set due dates for the work ahead.",
+    icon: ClipboardCheck,
+  },
+];
+
+const features = [
+  {
+    title: "School-specific guides",
+    description: "Guidance is tailored to your institution, with published school guides and general fallback guides.",
+    icon: MapPin,
+  },
+  {
+    title: "Document checklist",
+    description: "Keep key clearance documents like your JAMB admission letter and O'Level results in view.",
+    icon: FileCheck2,
+  },
+  {
+    title: "Progress and reminders",
+    description: "Save completed steps, set due dates, and optionally receive reminders in your browser.",
+    icon: Bell,
+  },
+];
+
+const LandingPage = () => (
+  <div className="min-h-screen bg-background">
+    <header className="border-b border-border/70 bg-background/95">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4 sm:px-6">
+        <Link to="/" className="flex items-center gap-2.5" aria-label="Student Navigator home">
+          <img src={heroLogo} alt="" className="h-9 w-9" />
+          <span className="font-display text-sm font-bold text-foreground sm:text-base">
+            <span className="text-gradient">Student</span> Navigator
+          </span>
+        </Link>
+
+        <nav aria-label="Main navigation" className="order-3 flex w-full items-center justify-center gap-6 text-sm text-muted-foreground sm:order-none sm:w-auto">
+          <a href="#how-it-works" className="transition-colors hover:text-foreground">How It Works</a>
+          <a href="#features" className="transition-colors hover:text-foreground">Features</a>
+        </nav>
+
+        <div className="flex items-center gap-3">
+          <Link to="/auth" className="text-sm font-medium text-foreground transition-colors hover:text-primary">
+            Sign In
+          </Link>
+          <Link
+            to="/auth?mode=signup"
+            className="rounded-lg gradient-hero px-3 py-2 text-xs font-semibold text-primary-foreground shadow-card transition-shadow hover:shadow-card-hover sm:px-4 sm:text-sm"
+          >
+            Get Started
+          </Link>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section className="overflow-hidden px-4 pb-16 pt-14 sm:px-6 sm:pb-24 sm:pt-20">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
+          <div className="mx-auto max-w-xl text-center lg:mx-0 lg:text-left">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/5 px-3 py-1.5 text-xs font-semibold text-primary">
+              <GraduationCap className="h-4 w-4" />
+              Your fresher journey, made clearer
+            </div>
+            <h1 className="font-display text-4xl font-bold leading-tight text-foreground sm:text-5xl lg:text-6xl">
+              Start university with a{" "}
+              <span className="text-gradient">clear path</span>
+              {" "}to clearance.
+            </h1>
+            <p className="mx-auto mt-5 max-w-lg text-base leading-7 text-muted-foreground sm:text-lg lg:mx-0">
+              Know what to do next. Get step-by-step guidance for admission clearance,
+              registration, and settling into campus life.
+            </p>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+              <Link
+                to="/auth?mode=signup"
+                className="inline-flex items-center justify-center gap-2 rounded-xl gradient-hero px-6 py-3.5 font-display font-semibold text-primary-foreground shadow-card transition-shadow hover:shadow-card-hover"
+              >
+                Get started <ArrowRight className="h-4 w-4" />
+              </Link>
+              <a
+                href="#how-it-works"
+                className="inline-flex items-center justify-center rounded-xl border border-border bg-card px-6 py-3.5 font-medium text-foreground transition-colors hover:bg-muted"
+              >
+                See how it works
+              </a>
+            </div>
+            <p className="mt-5 text-xs text-muted-foreground">
+              Built for Nigerian university students. Your next step, made clearer.
+            </p>
+          </div>
+
+          <div className="relative mx-auto w-full max-w-lg">
+            <div aria-hidden="true" className="absolute -inset-5 rounded-[2rem] bg-primary/5 blur-2xl" />
+            <div className="relative rounded-2xl border border-border bg-card p-5 shadow-card sm:p-7">
+              <div className="mb-6 flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Your clearance snapshot</p>
+                  <h2 className="mt-1 font-display text-xl font-bold text-foreground">Admission clearance</h2>
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <MapPin className="h-3.5 w-3.5" /> Step-by-step fresher guide
+                  </p>
+                </div>
+                <span className="shrink-0 rounded-lg bg-primary/10 px-2.5 py-1.5 text-xs font-semibold text-primary">
+                  Example
+                </span>
+              </div>
+
+              <div className="mb-6 rounded-xl bg-muted/70 p-4">
+                <div className="mb-2 flex items-center justify-between text-sm">
+                  <span className="font-medium text-foreground">Documents ready</span>
+                  <span className="font-semibold text-primary">2 of {documentChecklist.length}</span>
+                </div>
+                <div
+                  role="progressbar"
+                  aria-label="Example document checklist progress"
+                  aria-valuemin={0}
+                  aria-valuemax={documentChecklist.length}
+                  aria-valuenow={2}
+                  className="h-2 overflow-hidden rounded-full bg-border"
+                >
+                  <div className="h-full rounded-full gradient-card" style={{ width: `${(2 / documentChecklist.length) * 100}%` }} />
+                </div>
+              </div>
+
+              <ul className="space-y-2.5" aria-label="Example clearance documents">
+                {documentChecklist.slice(0, 4).map((document, index) => {
+                  const complete = index < 2;
+                  return (
+                    <li key={document.id} className="flex items-center gap-3 rounded-xl border border-border/80 px-3 py-3">
+                      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${complete ? "bg-primary text-primary-foreground" : "border border-border text-transparent"}`}>
+                        {complete && <Check className="h-3 w-3" />}
+                      </span>
+                      <span className={`min-w-0 flex-1 text-sm ${complete ? "text-muted-foreground line-through" : "font-medium text-foreground"}`}>
+                        {document.name}
+                      </span>
+                      {complete && <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />}
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="mt-4 text-center text-xs text-muted-foreground">
+                A sample preview — your checklist is tailored as you set up your profile.
+              </p>
+            </div>
+            <div className="absolute -bottom-5 -left-3 hidden items-center gap-2 rounded-xl border border-border bg-card px-4 py-3 shadow-card sm:flex">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-secondary/20 text-foreground">
+                <ClipboardCheck className="h-4 w-4" />
+              </span>
+              <span className="text-xs font-semibold text-foreground">One step at a time</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="how-it-works" className="scroll-mt-8 border-y border-border/70 bg-card px-4 py-16 sm:px-6 sm:py-20">
+        <div className="mx-auto max-w-6xl">
+          <div className="mx-auto mb-10 max-w-2xl text-center">
+            <p className="text-sm font-semibold text-primary">How it works</p>
+            <h2 className="mt-2 font-display text-3xl font-bold text-foreground sm:text-4xl">
+              From admission to your next step
+            </h2>
+            <p className="mt-3 text-muted-foreground">
+              Get set up once, then use a clear guide to make progress at your own pace.
+            </p>
+          </div>
+          <div className="grid gap-5 md:grid-cols-3">
+            {steps.map(({ number, title, description, icon: Icon }) => (
+              <article key={number} className="rounded-2xl border border-border bg-background p-6">
+                <div className="mb-5 flex items-center justify-between">
+                  <span className="font-display text-sm font-bold text-primary">{number}</span>
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                </div>
+                <h3 className="font-display text-lg font-bold text-foreground">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="features" className="scroll-mt-8 px-4 py-16 sm:px-6 sm:py-20">
+        <div className="mx-auto max-w-6xl">
+          <div className="mx-auto mb-10 max-w-2xl text-center">
+            <p className="text-sm font-semibold text-primary">Made for student life</p>
+            <h2 className="mt-2 font-display text-3xl font-bold text-foreground sm:text-4xl">
+              The right details, all in one place
+            </h2>
+          </div>
+          <div className="grid gap-5 md:grid-cols-3">
+            {features.map(({ title, description, icon: Icon }) => (
+              <article key={title} className="rounded-2xl border border-border bg-card p-6 shadow-card">
+                <span className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <h3 className="font-display text-lg font-bold text-foreground">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="px-4 pb-16 sm:px-6 sm:pb-20">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-5 rounded-2xl gradient-card px-6 py-9 text-center text-primary-foreground sm:flex-row sm:px-10 sm:text-left">
+          <div>
+            <h2 className="font-display text-2xl font-bold">Your next step starts here.</h2>
+            <p className="mt-1 text-sm opacity-80">Build your guide around your school and where you are now.</p>
+          </div>
+          <Link
+            to="/auth?mode=signup"
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-primary-foreground px-5 py-3 font-semibold text-primary transition-opacity hover:opacity-90"
+          >
+            Get started <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
+    </main>
+
+    <footer className="border-t border-border bg-card px-4 py-7 sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
+        <Link to="/" className="flex items-center gap-2 text-sm font-semibold text-foreground">
+          <img src={heroLogo} alt="" className="h-7 w-7" />
+          Student Navigator
+        </Link>
+        <p className="text-xs text-muted-foreground">
+          Need help? <a className="text-primary hover:underline" href="mailto:johnstephenosu@gmail.com">Contact support</a>
+        </p>
+        <nav aria-label="Legal links" className="flex items-center gap-5 text-xs text-muted-foreground">
+          <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
+          <Link to="/terms" className="hover:text-foreground">Terms</Link>
+        </nav>
+      </div>
+    </footer>
+  </div>
+);
+
+export default LandingPage;
